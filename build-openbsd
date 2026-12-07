@@ -13,8 +13,10 @@ EXE_CLI="blackboxInterp${OS}"
 compile() {
 	echo "compiling"
 	echo
-
-	echo "DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket" | ./run-dev0
+	./run-dev0 <<DATA
+DevLibrarian.EnableDevLib('', 'Mod64')"
+DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket
+DATA
 }
 
 link() {
