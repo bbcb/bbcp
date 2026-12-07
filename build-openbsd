@@ -1,6 +1,6 @@
 #!/bin/sh
 
-USE_BOOTLINKER=1
+USE_BOOTLINKER=0
 
 SUBSYSTEM=Obsd
 OS=OpenBSD
@@ -22,12 +22,12 @@ link() {
 		echo
 		echo "linking GUI"
 		echo
-		echo "DevLinker1.LinkElfExe ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}" | ./run-dev0
+		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}" | ./run-dev0
 
 		echo
 		echo "linking interpreter"
 		echo
-		echo "DevLinker1.LinkElfExe ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}" | ./run-dev0
+		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}" | ./run-dev0
 	else
 		echo
 		echo "linking GUI (DevBootLinker)"
