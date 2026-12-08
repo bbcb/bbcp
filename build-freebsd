@@ -14,7 +14,7 @@ compile() {
 	echo "compiling"
 	echo
 	./run-dev0 <<DATA
-DevLibrarian.EnableDevLib('', 'Mod64')"
+DevLibrarian.EnableDevLib('', 'Mod64')
 DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket
 DATA
 }
