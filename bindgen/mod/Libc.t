@@ -18,7 +18,7 @@ MODULE @@sub@@Libc ["@@lib c@@"];
 
 		(* MAP_PRIVATE, MAP_ANON (intFlags) *)
 		@@const t=set inc=sys/mman.h: MAP_SHARED*, MAP_PRIVATE*, MAP_FIXED*, MAP_ANON*@@
-@@if os=Lin@@
+@@if os=Lin|Fbsd@@
 		@@const t=set inc=sys/mman.h: MAP_32BIT*@@
 @@endif@@
 

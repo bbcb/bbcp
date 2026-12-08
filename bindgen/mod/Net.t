@@ -16,6 +16,9 @@ MODULE @@sub@@Net ["@@lib c@@"];
 		INADDR_NONE* = -1;
 		INADDR_ANY* = 0;
 
+		(* address families *)
+		@@const inc=sys/socket.h: AF_%*@@
+
 		(* socket domains *)
 		@@const inc=sys/socket.h: PF_%*@@
 

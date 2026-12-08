@@ -242,6 +242,8 @@ def expand (ctx: Ctx, path: str, depth: int = 0) -> str:
 	# expand @@if@@, @@include@@ and inline substitutions
 	if depth > 8:
 		raise BindgenError(f"{path}: include depth")
+	if not os.path.exists(path):
+		raise BindgenError(f"{os.path.relpath(path, HERE)}: not found")
 	with open(path, encoding='ascii') as fh:
 		lines = fh.read().split('\n')
 	out: list[str] = []
@@ -433,7 +435,21 @@ class Prober:
 		return self._macros[env]
 
 	def expand_names (self, env: Env, names: list[str]) -> dict[str, str]:
-		# full macro expansion of each name
+		# full macro expansion of each name; all macros of env are expanded
+		# in one run, and the result is kept
+		if not names:
+			return {}
+		if not hasattr(self, '_exp'):
+			self._exp: dict[Env, dict[str, str]] = {}
+		if env not in self._exp:
+			self._exp[env] = self._expand(env, sorted(self.macros(env)))
+		cache = self._exp[env]
+		miss = [n for n in names if n not in cache]
+		if miss:
+			cache.update(self._expand(env, miss))
+		return {n: cache[n] for n in names if n in cache}
+
+	def _expand (self, env: Env, names: list[str]) -> dict[str, str]:
 		if not names:
 			return {}
 		src = os.path.join(self.tmp, 'e.c')
@@ -441,7 +457,9 @@ class Prober:
 			fh.write(self.head(env))
 			for i, n in enumerate(names):
 				fh.write(f"\n@@@{i}@@@ {n}\n")
-		o = self.run([self.cc, *self.flags(env), '-E', '-P', src])
+		# some macros do not expand without errors (for example _Pragma);
+		# the output of the other names is correct
+		o = self.run([self.cc, '-w', *self.flags(env), '-E', '-P', src], check=False)
 		r: dict[str, str] = {}
 		for line in o.splitlines():
 			m = re.match(r'^@@@(\d+)@@@\s?(.*)$', line)
@@ -2050,6 +2068,30 @@ def parse_only (conf: Conf, only: list[str] | None) -> int:
 				mod = parse_module(ModuleGen.fill(text, rendered), where)
 				modules[mod.name] = mod
 				print(f"ok: {conf.sub} {t.machine} {name}")
+				# compare the exported names with the committed module
+				pats = []
+				for d in dirs:
+					if d.kind == 'const':
+						mp = (d.opts.get('map') or [''])[0]
+						obp = mp.split('/', 1)[0] if mp else ''
+						for it in split_items(d.body):
+							if '%' in it and not it.startswith('-'):
+								pats.append(it.split('=')[0].rstrip('*-'))
+				dd = 'Mod64' if t is not conf.targets[0] and os.path.exists(os.path.join(ROOT_DIR, conf.sub, 'Mod64', f"{name}.odc")) else 'Mod'
+				old = os.path.join(ROOT_DIR, conf.sub, dd, f"{name}.odc")
+				if os.path.exists(old):
+					om = parse_module(odc_text(old), old)
+					onames = {x.name for x in om.decls if x.mark and x.kind != 'var'}
+					nnames = {x.name for x in mod.decls if x.mark and x.kind != 'var'}
+					removed = sorted(n for n in onames - nnames if not any(glob_match(pt, n) for pt in pats))
+					added = sorted(nnames - onames)
+					for n in removed:
+						u = used_by(om.name, n)
+						print(f"   - {n}" + (f"  USED BY: {', '.join(u)}" if u else ''))
+						if u:
+							nerr += 1
+					for n in added:
+						print(f"   + {n}")
 			except BindgenError as e:
 				print(f"error: {conf.sub} {t.machine} {name}: {e}", file=sys.stderr)
 				nerr += 1
