@@ -1692,6 +1692,7 @@ class ModuleGen:
 		final = self.fill(text, rendered)
 		mod = parse_module(final, self.where)
 		self.modules[mod.name] = mod
+		check_order(mod, final, self.where)
 		sysname = [a for a, m in mod.imports.items() if m == 'SYSTEM']
 		for tk in tokenize(final):
 			if tk.kind == 'id' and tk.val == 'SYSTEM' and not sysname:
@@ -1789,7 +1790,11 @@ class ModuleGen:
 			return plan
 		# skip names already emitted
 		sel: list[ConstItem] = []
+		here: set[str] = set()
 		for x in items:
+			if x.ob in here:
+				continue
+			here.add(x.ob)
 			if x.ob in done_ob:
 				if not x.pattern:
 					warn(f"{d.where}: {x.ob}: already defined")
@@ -1899,6 +1904,40 @@ class ModuleGen:
 				s = s[0].lower() + s[1:]
 			out.append(f'| {mod}.{n}: s := "{n}, {s}"')
 		return '\n'.join(out) + '\n'
+
+def const_refs (t: object) -> list[str]:
+	# names of the local constants in the array lengths of a type
+	r: list[str] = []
+	if isinstance(t, TArray):
+		for ln in t.lens:
+			r += [x.val for i, x in enumerate(ln) if x.kind == 'id' and not (i > 0 and ln[i - 1].val == '.') and not (i + 1 < len(ln) and ln[i + 1].val == '.')]
+		r += const_refs(t.elem)
+	elif isinstance(t, TRecord):
+		for f in t.fields:
+			r += const_refs(f.typ)
+	elif isinstance(t, TPointer):
+		r += const_refs(t.base)
+	return r
+
+def check_order (mod: Module, text: str, where: str) -> None:
+	# the compiler does not accept a constant before its declaration
+	seen: dict[str, int] = {}
+	for d in mod.decls:
+		if d.name in seen:
+			ln = text.count('\n', 0, d.pos) + 1
+			raise BindgenError(f"{where}: {d.name} (line {ln} of the output) is declared two times")
+		seen[d.name] = d.pos
+	pos = {d.name: d.pos for d in mod.decls if d.kind == 'const'}
+	for d in mod.decls:
+		names: list[str] = []
+		if d.kind == 'const':
+			names = [x.val for x in d.val if x.kind == 'id']
+		elif d.kind in ('type', 'var'):
+			names = const_refs(d.val)
+		for n in names:
+			if n in pos and pos[n] > d.pos:
+				ln = text.count('\n', 0, d.pos) + 1
+				raise BindgenError(f"{where}: {d.name} (line {ln} of the output) uses the constant {n} before its declaration")
 
 # ---------------------------------------------------------------- symbol check
 
@@ -2065,7 +2104,9 @@ def parse_only (conf: Conf, only: list[str] | None) -> int:
 						rendered[k] = f"{d.indent}{d.head} = {rrecord_text(RRecord('untagged', fl, tail))};"
 					else:
 						rendered[k] = None
-				mod = parse_module(ModuleGen.fill(text, rendered), where)
+				ftext = ModuleGen.fill(text, rendered)
+				mod = parse_module(ftext, where)
+				check_order(mod, ftext, where)
 				modules[mod.name] = mod
 				print(f"ok: {conf.sub} {t.machine} {name}")
 				# compare the exported names with the committed module
@@ -2375,4 +2416,6 @@ def main () -> int:
 		return 2
 
 if __name__ == '__main__':
+	# sigcheck imports bindgen: use this module, not a second copy
+	sys.modules['bindgen'] = sys.modules['__main__']
 	sys.exit(main())

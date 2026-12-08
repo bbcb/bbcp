@@ -1,5 +1,5 @@
 MODULE @@sub@@X11 ["@@lib x11@@"];
-	@@setup pkg=x11 inc=X11/Xlib.h@@
+	@@setup pkg=x11 inc=X11/Xlib.h siginc=X11/Xutil.h@@
 
 	IMPORT S := SYSTEM;
 

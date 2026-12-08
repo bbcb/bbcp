@@ -243,8 +243,8 @@ MODULE @@sub@@GObject ["@@lib gobject@@"];
 	PROCEDURE [ccall16] g_type_add_interface_static (instance_type: GType; interface_type: GType; IN info: GInterfaceInfo);
 	PROCEDURE [ccall16] g_type_add_interface_dynamic (instance_type: GType; interface_type: GType; plugin: GTypePlugin);
 	PROCEDURE [ccall16] g_type_interface_add_prerequisite (interface_type: GType; prerequisite_type: GType);
-	PROCEDURE [ccall16] g_type_interface_prerequisites (interface_type: GType; n_prerequisites: INTEGER): GType;
-	PROCEDURE [ccall16] g_type_class_add_private (g_class: GLib.gpointer; private_size: INTEGER);
+	PROCEDURE [ccall16] g_type_interface_prerequisites (interface_type: GType; VAR n_prerequisites: INTEGER): GType;
+	PROCEDURE [ccall16] g_type_class_add_private (g_class: GLib.gpointer; private_size: GLib.gsize);
 	PROCEDURE [ccall16] g_type_instance_get_private (instance: GTypeInstance; private_type: GType): GLib.gpointer;
 	PROCEDURE [ccall16] g_type_check_instance_is_a* (instance, type: SYSTEM.ADDRESS): INTEGER;
 

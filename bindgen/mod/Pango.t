@@ -539,8 +539,8 @@ MODULE @@sub@@Pango ["@@lib pango@@"];
 	PROCEDURE [ccall16] pango_glyph_string_extents (glyphs: PangoGlyphString; font:PangoFont ; IN ink_rect, logical_rect: PangoRectangle);
 	PROCEDURE [ccall16] pango_glyph_string_extents_range (glyphs: PangoGlyphString; start, end: INTEGER; font:PangoFont; IN ink_rect, logical_rect: PangoRectangle);
 	PROCEDURE [ccall16] pango_glyph_string_get_logical_widths (glyphs: PangoGlyphString; text: PString; length: INTEGER; embedding_level: INTEGER; OUT logical_widths: INTEGER);
-	PROCEDURE [ccall16] pango_glyph_string_index_to_x (glyphs: PangoGlyphString; text: PString; length: INTEGER; analysis: PangoAnalysis; index: INTEGER; trailing: gboolean; OUT x_pos: INTEGER);
-	PROCEDURE [ccall16] pango_glyph_string_x_to_index (glyphs: PangoGlyphString; text: PString; length: INTEGER; analysis: PangoAnalysis; x_pos: INTEGER; OUT index, trailing: INTEGER);
+	PROCEDURE [ccall16] pango_glyph_string_index_to_x (glyphs: PangoGlyphString; text: PString; length: INTEGER; VAR analysis: PangoAnalysis; index: INTEGER; trailing: gboolean; OUT x_pos: INTEGER);
+	PROCEDURE [ccall16] pango_glyph_string_x_to_index (glyphs: PangoGlyphString; text: PString; length: INTEGER; VAR analysis: PangoAnalysis; x_pos: INTEGER; OUT index, trailing: INTEGER);
 	(* Turn a string of characters into a string of glyphs *) 
 	PROCEDURE [ccall16] pango_shape (IN text: String; length: INTEGER; IN analysis: PangoAnalysis; glyphs: PangoGlyphString);
 	
@@ -566,7 +566,7 @@ MODULE @@sub@@Pango ["@@lib pango@@"];
 	PROCEDURE [ccall16] pango_tab_array_get_size (tab_array: PangoTabArray): INTEGER;
 	PROCEDURE [ccall16] pango_tab_array_resize (tab_array: PangoTabArray; new_size: INTEGER);
 	PROCEDURE [ccall16] pango_tab_array_set_tab (tab_array: PangoTabArray; tab_index: INTEGER; alignment: PangoTabAlign; location: INTEGER);
-	PROCEDURE [ccall16] pango_tab_array_get_tab (tab_array: PangoTabArray; tab_index: INTEGER; alignment: PangoTabAlign; OUT location: INTEGER);
+	PROCEDURE [ccall16] pango_tab_array_get_tab (tab_array: PangoTabArray; tab_index: INTEGER; VAR alignment: PangoTabAlign; OUT location: INTEGER);
 	PROCEDURE [ccall16] pango_tab_array_get_tabs (tab_array: PangoTabArray; OUT alignments: ARRAY [untagged] OF PangoTabAlign; OUT locations: POINTER TO ARRAY [untagged] OF INTEGER);
 	PROCEDURE [ccall16] pango_tab_array_get_positions_in_pixels (tab_array: PangoTabArray): BOOLEAN;
 
@@ -652,7 +652,7 @@ MODULE @@sub@@Pango ["@@lib pango@@"];
 	PROCEDURE [ccall16] pango_script_for_unichar (ch: gunichar): PangoScript;
 	PROCEDURE [ccall16] pango_script_iter_free (iter:PangoScriptIter );
 
-	PROCEDURE [ccall16] pango_script_iter_get_range (iter: PangoScriptIter; OUT start, end: PString; script: PangoScript);
+	PROCEDURE [ccall16] pango_script_iter_get_range (iter: PangoScriptIter; OUT start, end: PString; VAR script: PangoScript);
 	PROCEDURE [ccall16] pango_script_iter_next (iter:PangoScriptIter ): BOOLEAN;
 	PROCEDURE [ccall16] pango_script_get_sample_language (script: PangoScript): PangoLanguage ;
 

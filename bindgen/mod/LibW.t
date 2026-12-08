@@ -7,6 +7,8 @@ MODULE @@sub@@LibW ["@@lib c@@"];
 
 	IMPORT SYSTEM, Libc := @@sub@@Libc;
 
+	@@setup siginc=stdlib.h,stdio.h,locale.h@@
+
 	CONST
 		@@const inc=locale.h: LC_CTYPE*, LC_NUMERIC*, LC_TIME*, LC_COLLATE*, LC_MONETARY*, LC_MESSAGES*, LC_ALL*@@
 

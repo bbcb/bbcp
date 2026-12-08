@@ -1,5 +1,6 @@
 MODULE @@sub@@Gtk4Print ["@@lib gtk@@"];
 	@@setup pkg=gtk4 inc=gtk/gtk.h@@
+	@@setup pkg=gtk4-unix-print siginc=gtk/gtkunixprint.h@@
 
 	IMPORT SYSTEM, GLib := @@sub@@GLib;
 

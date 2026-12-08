@@ -1,5 +1,6 @@
 MODULE @@sub@@Cairo ["@@lib cairo@@"];
 	@@setup pkg=cairo inc=cairo.h@@
+	@@setup pkg=cairo-pdf siginc=cairo-pdf.h@@
 
 IMPORT SYSTEM, @@sub@@Pango;
 

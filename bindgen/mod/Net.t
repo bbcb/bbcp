@@ -7,6 +7,8 @@ MODULE @@sub@@Net ["@@lib c@@"];
 
 	IMPORT SYSTEM;
 
+	@@setup siginc=arpa/inet.h,sys/select.h@@
+
 	CONST
 		NULL* = 0H;
 

@@ -113,7 +113,7 @@ include name is the subsystem.
 * `pkg=gtk4`: packages for `pkg-config --cflags`
 
 `@@setup inc=... def=... pkg=...@@` sets these options for all directives of
-the module.
+the module. `siginc=` adds headers for the signature check only.
 
 ### Constants
 
@@ -204,7 +204,17 @@ bindgen.
 * Symbols: bindgen loads the library of the module (`dlopen`) and finds
   each procedure (`dlsym`). It shows a warning for each symbol that it does
   not find. Use `--no-symbols` to skip this check.
+* Signatures (`sigcheck.py`): bindgen gets the C prototypes from the C
+  compiler (`gcc -aux-info`, or `clang -Xclang -ast-dump`). For each
+  procedure, it compares the number of arguments, the size and the kind
+  (integer, real, pointer) of each argument, and the result. A tagged open
+  array or a tagged record as a VAR parameter also passes a length or a type
+  tag: bindgen shows a warning for it. Use `--no-signatures` to skip this
+  check. The headers are the headers of the directives of the module, and
+  the headers of `@@setup siginc=...@@`.
 * The module must import `SYSTEM` if it uses `SYSTEM`.
+* A name must not be declared two times, and a constant must be declared
+  before it is used.
 
 ## Notes
 

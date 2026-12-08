@@ -1,5 +1,5 @@
 MODULE @@sub@@GLib ["@@lib glib@@"];
-	@@setup pkg=glib-2.0 inc=glib.h@@
+	@@setup pkg=glib-2.0 inc=glib.h siginc=glib/gstdio.h def=G_STDIO_WRAP_ON_UNIX@@
 
 IMPORT SYSTEM;
 
@@ -191,7 +191,7 @@ CONST
 
 (*  gstdio.h *)
 TYPE
-  stat = RECORD
+  stat = RECORD [untagged]
     (* !!! *)
   END;
 
@@ -476,7 +476,7 @@ TYPE
   GDateYear = SHORTINT;
   GDateDay = BYTE;   (*  day of the month  *)
   
-	GDateDesc = RECORD
+	GDateDesc = RECORD [untagged]
     julian_days: INTEGER;  
 		fields: SET	(* julian:1, dmy:1, day:6, month:4, year:16. *)
   END;
@@ -488,7 +488,7 @@ TYPE
 
 
 TYPE
-  tm = RECORD
+  tm = RECORD [untagged]
 (*  make struct tm known without having to include time.h  *)
   END;
   Ptr_tm = POINTER TO tm;
@@ -715,12 +715,12 @@ TYPE
 	(*  Memory allocation functions  *)
 	PROCEDURE [ccall16] g_mem_is_system_malloc (): gboolean;
 
-	PROCEDURE [ccall16] g_malloc (n_bytes: INTEGER): gpointer;
-	PROCEDURE [ccall16] g_malloc0 (n_bytes: INTEGER): gpointer;
-	PROCEDURE [ccall16] g_try_malloc (n_bytes: INTEGER): gpointer;
-	PROCEDURE [ccall16] g_try_malloc0 (n_bytes: INTEGER): gpointer;
-	PROCEDURE [ccall16] g_try_realloc (mem: gpointer; n_bytes: INTEGER): gpointer;
-	PROCEDURE [ccall16] g_realloc (mem: gpointer; n_bytes: INTEGER): gpointer;
+	PROCEDURE [ccall16] g_malloc (n_bytes: gsize): gpointer;
+	PROCEDURE [ccall16] g_malloc0 (n_bytes: gsize): gpointer;
+	PROCEDURE [ccall16] g_try_malloc (n_bytes: gsize): gpointer;
+	PROCEDURE [ccall16] g_try_malloc0 (n_bytes: gsize): gpointer;
+	PROCEDURE [ccall16] g_try_realloc (mem: gpointer; n_bytes: gsize): gpointer;
+	PROCEDURE [ccall16] g_realloc (mem: gpointer; n_bytes: gsize): gpointer;
 	PROCEDURE [ccall16] g_free* (mem: gpointer);
 
 	PROCEDURE [ccall16] g_memdup (mem: gpointer; byte_size: INTEGER): gpointer;
@@ -730,7 +730,7 @@ TYPE
 	PROCEDURE [ccall16] g_mem_profile;
 
 
-	PROCEDURE [ccall16] g_mem_chunk_new (name: PString; atom_size: INTEGER;area_size: INTEGER; type: INTEGER): GMemChunk;
+	PROCEDURE [ccall16] g_mem_chunk_new (name: PString; atom_size: INTEGER; area_size: gsize; type: INTEGER): GMemChunk;
 	PROCEDURE [ccall16] g_mem_chunk_destroy (mem_chunk: GMemChunk);
 	PROCEDURE [ccall16] g_mem_chunk_alloc (mem_chunk: GMemChunk): gpointer;
 	PROCEDURE [ccall16] g_mem_chunk_alloc0 (mem_chunk: GMemChunk): gpointer;
@@ -768,11 +768,11 @@ TYPE
 	PROCEDURE [ccall16] g_strcanon (string: PString; valid_chars: PString;substitutor: gchar): PString;
 	PROCEDURE [ccall16] g_strreverse (string: PString): PString;
 
-	PROCEDURE [ccall16] g_strlcpy (dest: PString; src: PString;dest_size: INTEGER): INTEGER;
-	PROCEDURE [ccall16] g_strlcat (dest: PString; src: PString; dest_size: INTEGER): INTEGER;
-	PROCEDURE [ccall16] g_strstr_len (haystack: PString; haystack_len: INTEGER; needle: PString): PString;
+	PROCEDURE [ccall16] g_strlcpy (dest: PString; src: PString; dest_size: gsize): INTEGER;
+	PROCEDURE [ccall16] g_strlcat (dest: PString; src: PString; dest_size: gsize): INTEGER;
+	PROCEDURE [ccall16] g_strstr_len (haystack: PString; haystack_len: gssize; needle: PString): PString;
 	PROCEDURE [ccall16] g_strrstr (haystack: PString; needle: PString): PString;
-	PROCEDURE [ccall16] g_strrstr_len (haystack: PString; haystack_len: INTEGER; needle: PString): PString;
+	PROCEDURE [ccall16] g_strrstr_len (haystack: PString; haystack_len: gssize; needle: PString): PString;
 	PROCEDURE [ccall16] g_str_has_suffix (str: PString; suffix: PString): gboolean;
 	PROCEDURE [ccall16] g_str_has_prefix (str: PString; prefix: PString): gboolean;
 
@@ -782,13 +782,13 @@ TYPE
 
 
 	PROCEDURE [ccall16] g_ascii_strcasecmp* (s1: PString; s2: PString): INTEGER;
-	PROCEDURE [ccall16] g_ascii_strncasecmp (s1: PString; s2: PString; n: INTEGER): INTEGER;
-	PROCEDURE [ccall16] g_ascii_strdown (str: PString; len: INTEGER): PString;
-	PROCEDURE [ccall16] g_ascii_strup (str: PString; len: INTEGER): PString;
+	PROCEDURE [ccall16] g_ascii_strncasecmp (s1: PString; s2: PString; n: gsize): INTEGER;
+	PROCEDURE [ccall16] g_ascii_strdown (str: PString; len: gssize): PString;
+	PROCEDURE [ccall16] g_ascii_strup (str: PString; len: gssize): PString;
 
 	PROCEDURE [ccall16] g_strdup (str: PString): PString;
-	PROCEDURE [ccall16] g_strndup (str: PString; n: INTEGER): PString;
-	PROCEDURE [ccall16] g_strnfill (length: INTEGER; fill_char: gchar): PString;
+	PROCEDURE [ccall16] g_strndup (str: PString; n: gsize): PString;
+	PROCEDURE [ccall16] g_strnfill (length: gsize; fill_char: gchar): PString;
 
 	PROCEDURE [ccall16] g_strcompress (source: PString): PString;
 	PROCEDURE [ccall16] g_strescape (source: PString; exceptions: PString): PString;
@@ -815,8 +815,8 @@ TYPE
 
 	(*  gunicode.h *)
 	PROCEDURE [ccall16] g_get_charset (OUT charset: PString): gboolean;
-	PROCEDURE [ccall16] g_unicode_canonical_ordering (string: PUString; len: INTEGER);
-	PROCEDURE [ccall16] g_unicode_canonical_decomposition (ch: gunichar; result_len: INTEGER): PUString;
+	PROCEDURE [ccall16] g_unicode_canonical_ordering (string: PUString; len: gsize);
+	PROCEDURE [ccall16] g_unicode_canonical_decomposition (ch: gunichar; VAR result_len: INTEGER): PUString;
 	PROCEDURE [ccall16] g_unichar_break_type (c: gunichar): GUnicodeBreakType;
 	PROCEDURE [ccall16] g_unichar_validate (ch: gunichar): gboolean;
 	PROCEDURE [ccall16] g_unichar_isalnum (c: gunichar): gboolean;
@@ -844,51 +844,51 @@ TYPE
 	PROCEDURE [ccall16] g_unichar_to_utf8 (c: gunichar; OUT outbuf: String): INTEGER; (* outbuf must have at least 6 bytes of space.*)
 	PROCEDURE [ccall16] g_unichar_get_mirror_char (ch: gunichar; OUT mirrored_ch: gunichar): gboolean;
 
-	PROCEDURE [ccall16] g_utf8_validate (str: PString; max_len: INTEGER; OUT end: PString): gboolean;
-	PROCEDURE [ccall16] g_utf8_strup (str: PString; len: INTEGER): PString;
-	PROCEDURE [ccall16] g_utf8_strdown (str: PString; len: INTEGER): PString;
-	PROCEDURE [ccall16] g_utf8_casefold (str: PString; len: INTEGER): PString;
-	PROCEDURE [ccall16] g_utf8_normalize (str: PString; len: INTEGER; mode: GNormalizeMode): PString;
+	PROCEDURE [ccall16] g_utf8_validate (str: PString; max_len: gssize; OUT end: PString): gboolean;
+	PROCEDURE [ccall16] g_utf8_strup (str: PString; len: gssize): PString;
+	PROCEDURE [ccall16] g_utf8_strdown (str: PString; len: gssize): PString;
+	PROCEDURE [ccall16] g_utf8_casefold (str: PString; len: gssize): PString;
+	PROCEDURE [ccall16] g_utf8_normalize (str: PString; len: gssize; mode: GNormalizeMode): PString;
 	PROCEDURE [ccall16] g_utf8_collate (str1: PString; str2: PString): INTEGER;
-	PROCEDURE [ccall16] g_utf8_collate_key (str: PString; len: INTEGER): PString;
-	PROCEDURE [ccall16] g_utf8_collate_key_for_filename (str: PString; len: INTEGER): PString;
+	PROCEDURE [ccall16] g_utf8_collate_key (str: PString; len: gssize): PString;
+	PROCEDURE [ccall16] g_utf8_collate_key_for_filename (str: PString; len: gssize): PString;
 
 	PROCEDURE [ccall16] g_utf8_get_char (p: PString): gunichar;
-	PROCEDURE [ccall16] g_utf8_get_char_validated (p: PString; max_len: INTEGER): gunichar;
-	PROCEDURE [ccall16] g_utf8_offset_to_pointer (str: PString; offset: INTEGER): PString;
+	PROCEDURE [ccall16] g_utf8_get_char_validated (p: PString; max_len: gssize): gunichar;
+	PROCEDURE [ccall16] g_utf8_offset_to_pointer (str: PString; offset: glong): PString;
 	PROCEDURE [ccall16] g_utf8_pointer_to_offset (str: PString; pos: PString): INTEGER;
 	PROCEDURE [ccall16] g_utf8_prev_char (p: PString): PString;
 	PROCEDURE [ccall16] g_utf8_find_next_char (p: PString; end: PString): PString;
 	PROCEDURE [ccall16] g_utf8_find_prev_char (str: PString; p: PString): PString;
-	PROCEDURE [ccall16] g_utf8_strlen (p: PString; max: INTEGER): INTEGER;
-	PROCEDURE [ccall16] g_utf8_strncpy (dest, src: PString; n: INTEGER): PString;
-	PROCEDURE [ccall16] g_utf8_strchr (p: PString; len: INTEGER; c: gunichar): PString;
-	PROCEDURE [ccall16] g_utf8_strrchr (p: PString; len: INTEGER; c: gunichar): PString;
-	PROCEDURE [ccall16] g_utf8_strreverse (str: PString; len: INTEGER): PString;
+	PROCEDURE [ccall16] g_utf8_strlen (p: PString; max: gssize): INTEGER;
+	PROCEDURE [ccall16] g_utf8_strncpy (dest, src: PString; n: gsize): PString;
+	PROCEDURE [ccall16] g_utf8_strchr (p: PString; len: gssize; c: gunichar): PString;
+	PROCEDURE [ccall16] g_utf8_strrchr (p: PString; len: gssize; c: gunichar): PString;
+	PROCEDURE [ccall16] g_utf8_strreverse (str: PString; len: gssize): PString;
 	
-	PROCEDURE [ccall16] g_utf8_to_utf16 (str: PString; len: INTEGER; OUT items_read, items_written: INTEGER; OUT error: GError): PWString;
-	PROCEDURE [ccall16] g_utf8_to_ucs4 (str: PString; len: INTEGER; OUT items_read, items_written: INTEGER; OUT error: GError): PUString;
-	PROCEDURE [ccall16] g_utf8_to_ucs4_fast (str: PString; len: INTEGER;OUT items_written: INTEGER): PUString;
-	PROCEDURE [ccall16] g_ucs4_to_utf8 (str: PUString; len: INTEGER; OUT items_read, items_written: INTEGER;OUT error: GError): PString;
-	PROCEDURE [ccall16] g_utf16_to_utf8* (IN str: WString; len: INTEGER; OUT [nil] items_read, items_written: INTEGER; OUT [nil] error: GError): PString;
-	PROCEDURE [ccall16] g_utf16_to_ucs4 (str: PWString; len: INTEGER; OUT items_read, items_written: INTEGER;OUT error: GError): PUString;
-	PROCEDURE [ccall16] g_ucs4_to_utf16 (str: PUString; len: INTEGER;OUT items_read, items_written: INTEGER;OUT error: GError): PWString;
+	PROCEDURE [ccall16] g_utf8_to_utf16 (str: PString; len: glong; OUT items_read, items_written: INTEGER; OUT error: GError): PWString;
+	PROCEDURE [ccall16] g_utf8_to_ucs4 (str: PString; len: glong; OUT items_read, items_written: INTEGER; OUT error: GError): PUString;
+	PROCEDURE [ccall16] g_utf8_to_ucs4_fast (str: PString; len: glong;OUT items_written: INTEGER): PUString;
+	PROCEDURE [ccall16] g_ucs4_to_utf8 (str: PUString; len: glong; OUT items_read, items_written: INTEGER;OUT error: GError): PString;
+	PROCEDURE [ccall16] g_utf16_to_utf8* (IN str: WString; len: glong; OUT [nil] items_read, items_written: INTEGER; OUT [nil] error: GError): PString;
+	PROCEDURE [ccall16] g_utf16_to_ucs4 (str: PWString; len: glong; OUT items_read, items_written: INTEGER;OUT error: GError): PUString;
+	PROCEDURE [ccall16] g_ucs4_to_utf16 (str: PUString; len: glong;OUT items_read, items_written: INTEGER;OUT error: GError): PWString;
 
 	(*  gconvert.h *)
 	PROCEDURE [ccall16] g_convert_error_quark (): GQuark;
 	PROCEDURE [ccall16] g_iconv_open (to_codeset, from_codeset: PString): GIConv;
 	PROCEDURE [ccall16] g_iconv_close (converter: GIConv): INTEGER;
 	PROCEDURE [ccall16] g_iconv (converter: GIConv; VAR inbuf: PString; VAR inbytes_left: INTEGER; VAR outbuf: PString; VAR outbytes_left: INTEGER): INTEGER;
-	PROCEDURE [ccall16] g_convert (str: PString; len: INTEGER; to, from: PString; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
-	PROCEDURE [ccall16] g_convert_with_iconv (str: PString; len: INTEGER;converter: GIConv; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
+	PROCEDURE [ccall16] g_convert (str: PString; len: gssize; to, from: PString; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
+	PROCEDURE [ccall16] g_convert_with_iconv (str: PString; len: gssize;converter: GIConv; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
 
-	PROCEDURE [ccall16] g_convert_with_fallback (str: PString; len: INTEGER; to, from, fallback: PString; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
+	PROCEDURE [ccall16] g_convert_with_fallback (str: PString; len: gssize; to, from, fallback: PString; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
 
-	PROCEDURE [ccall16] g_locale_to_utf8* (opsysstring: PString; len: INTEGER; OUT [nil] bytes_read, bytes_written: INTEGER; OUT [nil] error: GError): PString;
-	PROCEDURE [ccall16] g_locale_from_utf8 (utf8string: PString; len: INTEGER; OUT bytes_read, bytes_written: INTEGER;OUT error: GError): PString;
+	PROCEDURE [ccall16] g_locale_to_utf8* (opsysstring: PString; len: gssize; OUT [nil] bytes_read, bytes_written: INTEGER; OUT [nil] error: GError): PString;
+	PROCEDURE [ccall16] g_locale_from_utf8 (utf8string: PString; len: gssize; OUT bytes_read, bytes_written: INTEGER;OUT error: GError): PString;
 
 	PROCEDURE [ccall16] g_filename_to_utf8* (opsysstring: PString; len: gssize; OUT [nil] bytes_read, bytes_written: gsize; OUT [nil] error: GError): PString;
-	PROCEDURE [ccall16] g_filename_from_utf8 (utf8string: PString; len: INTEGER; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
+	PROCEDURE [ccall16] g_filename_from_utf8 (utf8string: PString; len: gssize; OUT bytes_read, bytes_written: INTEGER; OUT error: GError): PString;
 	PROCEDURE [ccall16] g_filename_from_uri* (uri: PString; OUT [nil] hostname: PString; OUT [nil] error: GError): PString;
 	PROCEDURE [ccall16] g_filename_to_uri* (filename: PString; hostname: PString; OUT error: GError): PString;
 	PROCEDURE [ccall16] g_filename_display_name (filename: PString): PString;
@@ -904,12 +904,12 @@ TYPE
 	PROCEDURE [ccall16] g_hook_free (hook_list: GHookList; hook: GHook);
 	PROCEDURE [ccall16] g_hook_ref (hook_list: GHookList; hook: GHook): GHook;
 	PROCEDURE [ccall16] g_hook_unref (hook_list: GHookList; hook: GHook);
-	PROCEDURE [ccall16] g_hook_destroy (hook_list: GHookList;hook_id: INTEGER): gboolean;
+	PROCEDURE [ccall16] g_hook_destroy (hook_list: GHookList; hook_id: gulong): gboolean;
 	PROCEDURE [ccall16] g_hook_destroy_link (hook_list: GHookList; hook: GHook);
 	PROCEDURE [ccall16] g_hook_prepend (hook_list: GHookList; hook: GHook);
 	PROCEDURE [ccall16] g_hook_insert_before (hook_list: GHookList; sibling: GHook;hook: GHook);
 	PROCEDURE [ccall16] g_hook_insert_sorted (hook_list: GHookList; hook: GHook;func: GHookCompareFunc);
-	PROCEDURE [ccall16] g_hook_get (hook_list: GHookList;hook_id: INTEGER): GHook;
+	PROCEDURE [ccall16] g_hook_get (hook_list: GHookList; hook_id: gulong): GHook;
 	PROCEDURE [ccall16] g_hook_find (hook_list: GHookList; need_valids: gboolean; func: GHookFindFunc; data: gpointer): GHook;
 	PROCEDURE [ccall16] g_hook_find_data (hook_list: GHookList;need_valids: gboolean;data: gpointer): GHook;
 	PROCEDURE [ccall16] g_hook_find_func (hook_list: GHookList;need_valids: gboolean;func: gpointer): GHook;
@@ -986,7 +986,7 @@ TYPE
 	PROCEDURE [ccall16] g_file_test* (filename: PString; test: GFileTest): gboolean;
 
 	PROCEDURE [ccall16] g_file_get_contents (filename: PString; OUT contents: PString;OUT length: INTEGER; OUT error: GError): gboolean;
-	PROCEDURE [ccall16] g_file_set_contents (filename: PString; contents: PString;length: INTEGER; OUT error: GError): gboolean;
+	PROCEDURE [ccall16] g_file_set_contents (filename: PString; contents: PString; length: gssize; OUT error: GError): gboolean;
 	PROCEDURE [ccall16] g_file_read_link (filename: PString;OUT error: GError): PString;
 	PROCEDURE [ccall16] g_mkstemp* (tmpl: PString): INTEGER;
 	PROCEDURE [ccall16] g_file_open_tmp (tmpl: PString; OUT name_used: PString; OUT error: GError): INTEGER;
@@ -1038,8 +1038,7 @@ TYPE
                                        flags: GKeyFileFlags;
                                        OUT error: GError): gboolean;
 
-	PROCEDURE [ccall16] g_key_file_load_from_data (key_file: GKeyFile; data: PString;
-                                       length: INTEGER; flags: GKeyFileFlags;
+	PROCEDURE [ccall16] g_key_file_load_from_data (key_file: GKeyFile; data: PString; length: gsize; flags: GKeyFileFlags;
                                        OUT error: GError): gboolean;
 
 	PROCEDURE [ccall16] g_key_file_load_from_data_dirs (key_file: GKeyFile;
@@ -1115,8 +1114,7 @@ TYPE
 
 	PROCEDURE [ccall16] g_key_file_set_boolean_list (key_file: GKeyFile;
                                          group_name: PString; key: PString;
-                                         list: ARRAY OF gboolean;
-                                         length: INTEGER);
+                                         list: ARRAY OF gboolean; length: gsize);
 
 	PROCEDURE [ccall16] g_key_file_get_integer_list (key_file: GKeyFile;
                                          group_name: PString; key: PString;
@@ -1125,8 +1123,7 @@ TYPE
 
 	PROCEDURE [ccall16] g_key_file_set_integer_list (key_file: GKeyFile;
                                          group_name: PString; key: PString;
-                                         list: ARRAY OF INTEGER;
-                                         length: INTEGER);
+                                         list: ARRAY OF INTEGER; length: gsize);
 
 	PROCEDURE [ccall16] g_key_file_set_comment (key_file: GKeyFile;
                                     group_name: PString; key: PString;
@@ -1149,8 +1146,7 @@ TYPE
 
 	PROCEDURE [ccall16] g_key_file_set_string_list (key_file: GKeyFile;
                                         group_name: PString; key: PString;
-                                        list: ARRAY OF PString;
-                                        length: INTEGER);
+                                        list: ARRAY OF PString; length: gsize);
 
 	PROCEDURE [ccall16] g_key_file_get_locale_string_list (key_file: GKeyFile;
                                                group_name: PString;
@@ -1161,8 +1157,7 @@ TYPE
 	PROCEDURE [ccall16] g_key_file_set_locale_string_list (key_file: GKeyFile;
                                                group_name: PString;
                                                key: PString; locale: PString;
-                                               list: ARRAY OF PString;
-                                               length: INTEGER);
+                                               list: ARRAY OF PString; length: gsize);
 
 
 	(* gquark.h *)
@@ -1242,36 +1237,36 @@ TYPE
 
 	(*  String Chunks  *)
 
-	PROCEDURE [ccall16] g_string_chunk_new (size: INTEGER): GStringChunk;
+	PROCEDURE [ccall16] g_string_chunk_new (size: gsize): GStringChunk;
 	PROCEDURE [ccall16] g_string_chunk_free (chunk: GStringChunk);
 	PROCEDURE [ccall16] g_string_chunk_insert (chunk: GStringChunk; string: PString): PString;
-	PROCEDURE [ccall16] g_string_chunk_insert_len (chunk: GStringChunk; string: PString;len: INTEGER): PString;
+	PROCEDURE [ccall16] g_string_chunk_insert_len (chunk: GStringChunk; string: PString; len: gssize): PString;
 	PROCEDURE [ccall16] g_string_chunk_insert_const (chunk: GStringChunk; string: PString): PString;
 
 	(*  Strings  *)
 
 	PROCEDURE [ccall16] g_string_new (init: PString): GString;
-	PROCEDURE [ccall16] g_string_new_len (init: PString; len: INTEGER): GString;
-	PROCEDURE [ccall16] g_string_sized_new (dfl_size: INTEGER): GString;
+	PROCEDURE [ccall16] g_string_new_len (init: PString; len: gssize): GString;
+	PROCEDURE [ccall16] g_string_sized_new (dfl_size: gsize): GString;
 	PROCEDURE [ccall16] g_string_free (string: GString;free_segment: gboolean): PString;
 	PROCEDURE [ccall16] g_string_equal (v, v2: GString): gboolean;
 	PROCEDURE [ccall16] g_string_hash (str: GString): INTEGER;
 	PROCEDURE [ccall16] g_string_assign (string: GString;rval: PString): GString;
-	PROCEDURE [ccall16] g_string_truncate (string: GString; len: INTEGER): GString;
-	PROCEDURE [ccall16] g_string_set_size (string: GString;len: INTEGER): GString;
-	PROCEDURE [ccall16] g_string_insert_len (string: GString; pos: INTEGER;val: PString; len: INTEGER): GString;
+	PROCEDURE [ccall16] g_string_truncate (string: GString; len: gsize): GString;
+	PROCEDURE [ccall16] g_string_set_size (string: GString; len: gsize): GString;
+	PROCEDURE [ccall16] g_string_insert_len (string: GString; pos: gssize;val: PString; len: gssize): GString;
 	PROCEDURE [ccall16] g_string_append (string: GString;val: PString): GString;
-	PROCEDURE [ccall16] g_string_append_len (string: GString; val: PString;len: INTEGER): GString;
+	PROCEDURE [ccall16] g_string_append_len (string: GString; val: PString; len: gssize): GString;
 	PROCEDURE [ccall16] g_string_append_c (string: GString;c: gchar): GString;
 	PROCEDURE [ccall16] g_string_append_unichar (string: GString;wc: gunichar): GString;
 	PROCEDURE [ccall16] g_string_prepend (string: GString;val: PString): GString;
 	PROCEDURE [ccall16] g_string_prepend_c (string: GString;c: gchar): GString;
 	PROCEDURE [ccall16] g_string_prepend_unichar (string: GString;wc: gunichar): GString;
-	PROCEDURE [ccall16] g_string_prepend_len (string: GString; val: PString;len: INTEGER): GString;
-	PROCEDURE [ccall16] g_string_insert (string: GString; pos: INTEGER;val: PString): GString;
-	PROCEDURE [ccall16] g_string_insert_c (string: GString; pos: INTEGER;c: gchar): GString;
-	PROCEDURE [ccall16] g_string_insert_unichar (string: GString; pos: INTEGER;wc: gunichar): GString;
-	PROCEDURE [ccall16] g_string_erase (string: GString; pos: INTEGER;len: INTEGER): GString;
+	PROCEDURE [ccall16] g_string_prepend_len (string: GString; val: PString; len: gssize): GString;
+	PROCEDURE [ccall16] g_string_insert (string: GString; pos: gssize;val: PString): GString;
+	PROCEDURE [ccall16] g_string_insert_c (string: GString; pos: gssize;c: gchar): GString;
+	PROCEDURE [ccall16] g_string_insert_unichar (string: GString; pos: gssize;wc: gunichar): GString;
+	PROCEDURE [ccall16] g_string_erase (string: GString; pos: gssize; len: gssize): GString;
 	PROCEDURE [ccall16] g_string_ascii_down (string: GString): GString;
 	PROCEDURE [ccall16] g_string_ascii_up (string: GString): GString;
 	(* *** *)
@@ -1478,7 +1473,7 @@ TYPE
 	PROCEDURE [ccall16] g_io_channel_unix_new (fd: INTEGER): GIOChannel;
 	PROCEDURE [ccall16] g_io_channel_unix_get_fd (channel: GIOChannel): INTEGER;
 
-	PROCEDURE [ccall16] g_io_channel_set_buffer_size (channel: GIOChannel; size: INTEGER);
+	PROCEDURE [ccall16] g_io_channel_set_buffer_size (channel: GIOChannel; size: gsize);
 	PROCEDURE [ccall16] g_io_channel_get_buffer_size (channel: GIOChannel): INTEGER;
 	PROCEDURE [ccall16] g_io_channel_get_buffer_condition (channel: GIOChannel): GIOCondition;
 	PROCEDURE [ccall16] g_io_channel_set_flags (channel: GIOChannel; flags: GIOFlags; OUT error: GError): GIOStatus;
@@ -1496,14 +1491,14 @@ TYPE
 	PROCEDURE [ccall16] g_io_channel_read_line (channel: GIOChannel; OUT str_return: PString; OUT length, terminator_pos: INTEGER; OUT error: GError): GIOStatus;
 	PROCEDURE [ccall16] g_io_channel_read_line_string (channel: GIOChannel; buffer: GString; OUT terminator_pos: INTEGER; OUT error: GError): GIOStatus;
 	PROCEDURE [ccall16] g_io_channel_read_to_end (channel: GIOChannel; OUT str_return: PString; OUT length: INTEGER; OUT error: GError): GIOStatus;
-	PROCEDURE [ccall16] g_io_channel_read_chars (channel: GIOChannel; buf: PString; count: INTEGER; OUT bytes_read: INTEGER; OUT error: GError): GIOStatus;
-	PROCEDURE [ccall16] g_io_channel_write_chars (channel: GIOChannel; buf: PString;count: INTEGER; OUT bytes_written: INTEGER; OUT error: GError): GIOStatus;
+	PROCEDURE [ccall16] g_io_channel_read_chars (channel: GIOChannel; buf: PString; count: gsize; OUT bytes_read: INTEGER; OUT error: GError): GIOStatus;
+	PROCEDURE [ccall16] g_io_channel_write_chars (channel: GIOChannel; buf: PString; count: gssize; OUT bytes_written: INTEGER; OUT error: GError): GIOStatus;
 
 	PROCEDURE [ccall16] g_io_channel_read_unichar (channel: GIOChannel; OUT thechar: INTEGER; OUT error: GError): GIOStatus;
 	PROCEDURE [ccall16] g_io_channel_write_unichar (channel: GIOChannel; thechar: gunichar;OUT error: GError): GIOStatus;
 
-	PROCEDURE [ccall16] g_io_channel_read (channel: GIOChannel; buf: PString;count: INTEGER; OUT bytes_read: INTEGER): GIOError;
-	PROCEDURE [ccall16] g_io_channel_write (channel: GIOChannel; buf: PString; count: INTEGER;OUT bytes_written: INTEGER): GIOError;
+	PROCEDURE [ccall16] g_io_channel_read (channel: GIOChannel; buf: PString; count: gsize; OUT bytes_read: INTEGER): GIOError;
+	PROCEDURE [ccall16] g_io_channel_write (channel: GIOChannel; buf: PString; count: gsize;OUT bytes_written: INTEGER): GIOError;
 
 	PROCEDURE [ccall16] g_io_channel_seek (channel: GIOChannel; offset: LONGINT; type: GSeekType): GIOError;
 	PROCEDURE [ccall16] g_io_channel_seek_position (channel: GIOChannel; offset: LONGINT; type: GSeekType; OUT error: GError): GIOStatus;
@@ -1604,7 +1599,7 @@ TYPE
 	PROCEDURE [ccall16] g_date_clamp (date: GDate; min_date, max_date: GDate);
 	PROCEDURE [ccall16] g_date_order (date1, date2: GDate);
 
-	PROCEDURE [ccall16] g_date_strftime (s: PString; slen: INTEGER; format: PString; date: GDate): INTEGER;
+	PROCEDURE [ccall16] g_date_strftime (s: PString; slen: gsize; format: PString; date: GDate): INTEGER;
 
 	(*  qsort-friendly (with a cast...)  *)
 	PROCEDURE [ccall16] g_date_compare (lhs, rhs: GDate): INTEGER;
@@ -1618,8 +1613,8 @@ TYPE
 	PROCEDURE [ccall16] g_timer_continue (timer: GTimer);
 	PROCEDURE [ccall16] g_timer_elapsed (timer: GTimer; OUT microseconds: INTEGER): REAL;
 
-	PROCEDURE [ccall16] g_usleep* (microseconds: INTEGER);
-	PROCEDURE [ccall16] g_time_val_add (VAR time: GTimeVal; microseconds: INTEGER);
+	PROCEDURE [ccall16] g_usleep* (microseconds: gulong);
+	PROCEDURE [ccall16] g_time_val_add (VAR time: GTimeVal; microseconds: glong);
 
 	(* gatomic.h *)
 
@@ -1640,7 +1635,7 @@ TYPE
 	PROCEDURE [ccall16] g_markup_parse_context_new (VAR parser: GMarkupParser; flags: GMarkupParseFlags; user_data: gpointer; user_data_dnotify: GDestroyNotify): GMarkupParseContext;
 
 	PROCEDURE [ccall16] g_markup_parse_context_free (context: GMarkupParseContext);
-	PROCEDURE [ccall16] g_markup_parse_context_parse (context: GMarkupParseContext;text: PString; text_len:INTEGER; OUT error:GError): gboolean;
+	PROCEDURE [ccall16] g_markup_parse_context_parse (context: GMarkupParseContext;text: PString; text_len: gssize; OUT error:GError): gboolean;
 
 	PROCEDURE [ccall16] g_markup_parse_context_end_parse (context: GMarkupParseContext;
                                               OUT error: GError): gboolean;
@@ -1652,7 +1647,7 @@ TYPE
                                                  OUT line_number, char_number: INTEGER);
 
 
-	PROCEDURE [ccall16] g_markup_escape_text (text: PString; length: INTEGER): PString;
+	PROCEDURE [ccall16] g_markup_escape_text (text: PString; length: gssize): PString;
 
 
 	(* gmessages.h *)
@@ -1721,8 +1716,7 @@ TYPE
 
 
 	(* gqsort.h *)
-	PROCEDURE [ccall16] g_qsort_with_data (pbase: gpointer; total_elems: INTEGER;
-                               size: INTEGER;
+	PROCEDURE [ccall16] g_qsort_with_data (pbase: gpointer; total_elems: INTEGER; size: gsize;
                                compare_func: GCompareDataFunc;
                                user_data: gpointer);
 
@@ -1772,22 +1766,22 @@ TYPE
 	(*  For implementation of legacy interfaces  *)
 	PROCEDURE [ccall16] g_main_context_find_source_by_id (context: GMainContext;source_id: guint): GSource;
 	PROCEDURE [ccall16] g_main_context_find_source_by_user_data (context: GMainContext;user_data: gpointer): GSource;
-	PROCEDURE [ccall16] g_main_context_find_source_by_funcs_user_data (context: GMainContext;funcs: GSourceFuncs;user_data: gpointer): GSource;
+	PROCEDURE [ccall16] g_main_context_find_source_by_funcs_user_data (context: GMainContext; VAR funcs: GSourceFuncs;user_data: gpointer): GSource;
 
 	(*  Low level functions for implementing custom main loops.  *)
 	PROCEDURE [ccall16] g_main_context_wakeup (context: GMainContext);
 	PROCEDURE [ccall16] g_main_context_acquire (context: GMainContext): gboolean;
 	PROCEDURE [ccall16] g_main_context_release (context: GMainContext);
 	PROCEDURE [ccall16] g_main_context_wait (context: GMainContext;cond: GMainContext;mutex: GMainContext): gboolean;
-	PROCEDURE [ccall16] g_main_context_prepare (context: GMainContext;priority: gint): gboolean;
-	PROCEDURE [ccall16] g_main_context_query (context: GMainContext;max_priority: gint; timeout_: gint;fds: GPollFD;n_fds: gint): gint;
-	PROCEDURE [ccall16] g_main_context_check (context: GMainContext;max_priority: gint; fds: GPollFD;n_fds: gint): gint;
+	PROCEDURE [ccall16] g_main_context_prepare (context: GMainContext; VAR priority: gint): gboolean;
+	PROCEDURE [ccall16] g_main_context_query (context: GMainContext;max_priority: gint; VAR timeout_: gint; VAR fds: GPollFD;n_fds: gint): gint;
+	PROCEDURE [ccall16] g_main_context_check (context: GMainContext;max_priority: gint; VAR fds: GPollFD;n_fds: gint): gint;
 	PROCEDURE [ccall16] g_main_context_dispatch (context: GMainContext);
 	PROCEDURE [ccall16] g_main_context_set_poll_func (context: GMainContext;func: GPollFunc);
 	PROCEDURE [ccall16] g_main_context_get_poll_func (context: GMainContext): GPollFunc;
 	(*  Low level functions for use by source implementations  *)
-	PROCEDURE [ccall16] g_main_context_add_poll (context: GMainContext; fd: GPollFD;priority: gint);
-	PROCEDURE [ccall16] g_main_context_remove_poll (context: GMainContext;fd: GPollFD);
+	PROCEDURE [ccall16] g_main_context_add_poll (context: GMainContext; VAR fd: GPollFD;priority: gint);
+	PROCEDURE [ccall16] g_main_context_remove_poll (context: GMainContext; VAR fd: GPollFD);
 	PROCEDURE [ccall16] g_main_depth (): INTEGER;
 	(*  GMainLoop:  *)
 	PROCEDURE [ccall16] g_main_loop_new* (context: GMainContext;is_running: gboolean): GMainContext;
@@ -1798,10 +1792,10 @@ TYPE
 	PROCEDURE [ccall16] g_main_loop_is_running (loop: GMainContext): gboolean;
 	PROCEDURE [ccall16] g_main_loop_get_context (loop: GMainContext): GMainContext;
 	(*  Miscellaneous functions  *)
-	PROCEDURE [ccall16] g_get_current_time (result: GTimeVal);
+	PROCEDURE [ccall16] g_get_current_time (VAR result: GTimeVal);
 
 	(*  GSource:  *)
-	PROCEDURE [ccall16] g_source_new (source_funcs: GSourceFuncs; struct_size: guint): GSource;
+	PROCEDURE [ccall16] g_source_new (VAR source_funcs: GSourceFuncs; struct_size: guint): GSource;
 	PROCEDURE [ccall16] g_source_ref (source: GSource): GSource;
 	PROCEDURE [ccall16] g_source_unref (source: GSource);
 	PROCEDURE [ccall16] g_source_attach (source: GSource; context: GMainContext): guint;
@@ -1815,10 +1809,10 @@ TYPE
 	PROCEDURE [ccall16] g_source_set_callback (source: GSource; func: GSourceFunc;data: gpointer;notify: GDestroyNotify);
 
 
-	PROCEDURE [ccall16] g_source_set_callback_indirect (source: GSource;callback_data: gpointer;callback_funcs: GSourceCallbackFuncs);
-	PROCEDURE [ccall16] g_source_add_poll (source: GSource; fd: GPollFD);
-	PROCEDURE [ccall16] g_source_remove_poll (source: GSource; fd: GPollFD);
-	PROCEDURE [ccall16] g_source_get_current_time (source: GSource; timeval: GTimeVal);
+	PROCEDURE [ccall16] g_source_set_callback_indirect (source: GSource;callback_data: gpointer; VAR callback_funcs: GSourceCallbackFuncs);
+	PROCEDURE [ccall16] g_source_add_poll (source: GSource; VAR fd: GPollFD);
+	PROCEDURE [ccall16] g_source_remove_poll (source: GSource; VAR fd: GPollFD);
+	PROCEDURE [ccall16] g_source_get_current_time (source: GSource; VAR timeval: GTimeVal);
 	PROCEDURE [ccall16] g_idle_source_new (): GSource;
 	PROCEDURE [ccall16] g_child_watch_source_new (pid: GPid): GSource;
 	PROCEDURE [ccall16] g_timeout_source_new (interval: guint): GSource;
@@ -1827,7 +1821,7 @@ TYPE
 	(*  Source manipulation by ID  *)
 	PROCEDURE [ccall16] g_source_remove (tag: guint): gboolean;
 	PROCEDURE [ccall16] g_source_remove_by_user_data (user_data: gpointer): gboolean;
-	PROCEDURE [ccall16] g_source_remove_by_funcs_user_data (funcs: GSourceFuncs; user_data: gpointer): gboolean;
+	PROCEDURE [ccall16] g_source_remove_by_funcs_user_data (VAR funcs: GSourceFuncs; user_data: gpointer): gboolean;
 
 	(*  Idles, child watchers and timeouts  *)
 	PROCEDURE [ccall16] g_timeout_add_full* (priority: gint; interval: guint; function: GSourceFunc; data: gpointer; notify: GDestroyNotify): guint;

@@ -1,5 +1,12 @@
 	(* GNU/Linux part of Libc *)
+	@@setup siginc=sys/sendfile.h@@
 
+	CONST
+		@@const inc=signal.h: __SI_PAD_SIZE@@
+
+		@@const inc=sys/ucontext.h def=_GNU_SOURCE: __NGREG@@
+
+	TYPE
 		@@record sigval_t* c="union sigval" inc=signal.h flag=union@@
 			sival_int*: int;
 			sival_ptr*: PtrVoid;
@@ -123,10 +130,6 @@
 	CONST
 		(* not in new headers; for __xstat *)
 		_STAT_VER_LINUX* = 3;
-
-		@@const inc=signal.h: __SI_PAD_SIZE@@
-
-		@@const inc=sys/ucontext.h def=_GNU_SOURCE: __NGREG@@
 
 @@if bits=32@@
 		@@const inc=sys/ucontext.h def=_GNU_SOURCE: REG_EBP*, REG_ESP*, REG_EIP*@@

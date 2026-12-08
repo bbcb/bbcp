@@ -207,6 +207,32 @@ class Records (unittest.TestCase):
 		self.assertIn('u*: RECORD [union]', g.text)
 		self.assertEqual(g.info.size, 8)
 
+class Signatures (unittest.TestCase):
+	def test_function_type (self):
+		import sigcheck as sc
+		self.assertEqual(sc.split_function_type('int (const char *, int, ...)'), ('int', ['const char *', 'int', '...']))
+		self.assertEqual(sc.split_function_type('void (void)'), ('void', []))
+		self.assertEqual(sc.split_function_type('gulong (gpointer, void (*)(int, int), int)'), ('gulong', ['gpointer', 'void (*)(int, int)', 'int']))
+		self.assertIsNone(sc.split_function_type('void (*(int))(int)'))
+
+	def test_compatible (self):
+		import sigcheck as sc
+		self.assertIsNone(sc.compatible(('ptr', 8), ('int', 8), 8, False))
+		self.assertEqual(sc.compatible(('int', 4), ('int', 8), 8, False), 'size')
+		self.assertEqual(sc.compatible(('int', 4), ('float', 8), 8, False), 'real and integer')
+		self.assertEqual(sc.compatible(('int', 1), ('int', 4), 8, False), 'narrow')
+		self.assertIsNone(sc.compatible(('int', 4), ('int', 8), 8, True))
+		self.assertEqual(sc.compatible(('int', 8), ('int', 4), 8, True), 'size')
+
+class Order (unittest.TestCase):
+	def test_const_before_use (self):
+		t = 'MODULE X; TYPE A = ARRAY N OF INTEGER; CONST N = 4; END X.'
+		with self.assertRaises(bg.BindgenError):
+			bg.check_order(bg.parse_module(t, 'x'), t, 'x')
+		t = 'MODULE X; CONST N = 4; N = 5; END X.'
+		with self.assertRaises(bg.BindgenError):
+			bg.check_order(bg.parse_module(t, 'x'), t, 'x')
+
 class Odc (unittest.TestCase):
 	def test_roundtrip (self):
 		text = 'MODULE LinX;\n\n\t(* comment *)\n\nEND LinX.'

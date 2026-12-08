@@ -7,6 +7,9 @@ MODULE @@sub@@Libc ["@@lib c@@"];
 
 	IMPORT SYSTEM;
 
+	(* headers with the prototypes, for the signature check *)
+	@@setup siginc=stdio.h,stdlib.h,string.h,unistd.h,dirent.h,sys/wait.h,sys/mman.h@@
+
 	CONST
 		NULL* = 0H;
 		FALSE* = 0;
