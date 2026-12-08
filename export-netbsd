@@ -6,8 +6,9 @@ if [ $# -eq 1 ]; then
 		mkdir "${outDir}"
 		pax -r -w -L \
 			-s ',.*/Xtras.*,,' \
+			-s ',.*/Mod64$,,' -s ',.*/Mod64/.*,,' \
 			-s ',.*__Lin.*,,' -s ',.*__Fbsd.*,,' -s ',.*__Obsd.*,,' -s ',.*__Win.*,,' \
-			Comm Cons Dev Docu Form Fig Obx Obsd Sql Std System Text Xhtml Paket blackboxNetBSD blackboxInterpNetBSD run-BlackBox run-BlackBoxInterp LICENSE.txt \
+			Comm Cons Dev Docu Form Fig Obx Nbsd Sql Std System Text Xhtml Paket blackboxNetBSD blackboxInterpNetBSD run-BlackBox run-BlackBoxInterp LICENSE.txt \
 			"${outDir}"
 	else
 		echo "${outDir}: already exists"

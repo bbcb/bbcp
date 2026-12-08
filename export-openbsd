@@ -6,9 +6,19 @@ if [ $# -eq 1 ]; then
 		mkdir "${outDir}"
 		pax -r -w -L \
 			-s ',.*/Xtras.*,,' \
+			-s ',.*/Mod64$,,' -s ',.*/Mod64/.*,,' \
 			-s ',.*__Lin.*,,' -s ',.*__Fbsd.*,,' -s ',.*__Nbsd.*,,' -s ',.*__Win.*,,' \
 			Comm Cons Dev Docu Form Fig Obx Obsd Sql Std System Text Xhtml Paket blackboxOpenBSD blackboxInterpOpenBSD run-BlackBox run-BlackBoxInterp LICENSE.txt \
 			"${outDir}"
+		# amd64 only: the sources in Mod64 replace the sources in Mod
+		for d in Comm Cons Dev Form Fig Obx Obsd Sql Std System Text Xhtml Paket; do
+			if [ -d "${d}/Mod64" ]; then
+				pax -r -w -L \
+					-s ',.*__Lin.*,,' -s ',.*__Fbsd.*,,' -s ',.*__Nbsd.*,,' -s ',.*__Win.*,,' \
+					-s ',^\([^/]*\)/Mod64,\1/Mod,' \
+					"${d}/Mod64" "${outDir}"
+			fi
+		done
 	else
 		echo "${outDir}: already exists"
 		exit 2
