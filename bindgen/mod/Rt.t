@@ -1,8 +1,6 @@
 MODULE @@sub@@Rt ["@@lib rt@@"];
 
 	(*
-		A. V. Shiryaev, 2013.12
-
 		@@osname@@
 		@@machine@@
 	*)
