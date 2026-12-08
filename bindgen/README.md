@@ -114,6 +114,10 @@ include name is the subsystem.
 
 `@@setup inc=... def=... pkg=...@@` sets these options for all directives of
 the module. `siginc=` adds headers for the signature check only.
+`sigalias=symbol:name,...` gives the C function whose prototype the
+signature check uses for a symbol (FreeBSD: `__bsd_iconv:iconv`). If a macro
+gives the name of a function (`#define inet_addr __inet_addr`), the check
+uses that function without `sigalias`.
 
 ### Constants
 

@@ -1602,6 +1602,7 @@ class ModuleGen:
 
 		# constants: decide value source for each item
 		done_c: dict[str, str] = {}	# C name -> Oberon name (emitted)
+		self.cvals: dict[str, int] = {}	# C name -> value (rendered constants)
 		done_ob: set[str] = set()
 		const_plan: dict[int, list] = {}
 		for k, d in enumerate(dirs):
@@ -1848,7 +1849,8 @@ class ModuleGen:
 			for x, alias, lit, vid in entries:
 				if x.c == c and alias is not None:
 					return value_of(alias, depth + 1)
-			return None
+			# a constant of an earlier directive
+			return self.cvals.get(c)
 		out: list[tuple[tuple, str]] = []
 		pattern = any(x.pattern for x, *_ in entries)
 		emitted_here = {x.c for x, *_ in entries if x.c not in bad}
@@ -1865,6 +1867,7 @@ class ModuleGen:
 			if v is None:
 				warnings.append(f"{d.where}: {x.c}: no value")
 				continue
+			self.cvals[x.c] = v
 			if alias is not None:
 				s = f"{d.indent}{x.ob}{x.mark} = {done_c[alias]};"
 			else:

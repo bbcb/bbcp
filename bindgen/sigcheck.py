@@ -100,7 +100,8 @@ def prototypes (pr: bg.Prober, env: bg.Env, names: set[str]) -> dict[str, tuple[
 			capture_output=True, text=True).stdout
 		for m in re.finditer(r"FunctionDecl 0x[0-9a-f]+ (?:parent 0x[0-9a-f]+ )?(?:prev 0x[0-9a-f]+ )?<[^>]*> \S+ (?:(?:used|referenced|implicit|invalid) )*([A-Za-z_]\w*) '([^']*)'", o):
 			if m.group(1) in names and m.group(1) not in res:
-				f = split_function_type(m.group(2))
+				# 'void (int) __attribute__((noreturn))'
+				f = split_function_type(re.sub(r'\s*__attribute__\(\(.*\)\)\s*$', '', m.group(2)))
 				if f is not None:
 					res[m.group(1)] = f
 	return res
@@ -182,15 +183,27 @@ def check (pr: bg.Prober, conf: bg.Conf, target: bg.Target, mod: bg.Module, gen:
 	incs: list[str] = []
 	defs: list[str] = []
 	pkgs: list[str] = []
+	aliases: list[str] = []
 	for d in dirs:
-		for k, lst in (('inc', incs), ('siginc', incs), ('def', defs), ('pkg', pkgs)):
+		for k, lst in (('inc', incs), ('siginc', incs), ('def', defs), ('pkg', pkgs), ('sigalias', aliases)):
 			for v in bg.opt_list(d.opts, k):
 				if v not in lst and not v.startswith('asm/'):
 					lst.append(v)
 	env = bg.Env(tuple(incs), tuple(defs), tuple(pkgs))
 	if not incs:
 		return []
-	protos = prototypes(pr, env, {c for _, c in syms})
+	# the C name of the prototype: sigalias=symbol:name, or a macro that is
+	# the name of a function (FreeBSD: #define inet_addr __inet_addr)
+	pname: dict[str, str] = {}
+	for a in aliases:
+		k, _, v = a.partition(':')
+		if v:
+			pname[k] = v
+	macros = pr.macros(env)
+	for _, c in syms:
+		if c not in pname and bg._ident_re.match(macros.get(c, '')):
+			pname[c] = macros[c]
+	protos = prototypes(pr, env, {pname.get(c, c) for _, c in syms})
 	if not protos:
 		return [f"{mod.name}: no C prototypes found (C compiler: {pr.cc}): signature check skipped"]
 	# sizes and classes of the C parameter types
@@ -213,6 +226,7 @@ def check (pr: bg.Prober, conf: bg.Conf, target: bg.Target, mod: bg.Module, gen:
 			continue
 		p: bg.ProcDecl = d.val
 		cname = p.strings[-1] if p.strings else d.name
+		cname = pname.get(cname, cname)
 		if cname not in protos:
 			missing.append(d.name)
 			continue

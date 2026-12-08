@@ -1,4 +1,5 @@
 	(* FreeBSD part of Libc *)
+	@@setup siginc=sys/sysctl.h@@
 
 		off64_t* = off_t;
 		ino64_t* = ino_t;

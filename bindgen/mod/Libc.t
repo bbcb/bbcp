@@ -43,7 +43,13 @@ MODULE @@sub@@Libc ["@@lib c@@"];
 		@@const inc=signal.h: SIGSTKSZ*@@
 
 		(* SIGINT, SIGILL, SIGFPE, SIGSEGV, SIGKILL, SIGSTOP, SIGWINCH, SIGTHR (int) *)
-		@@const inc=signal.h: SIG%*, _NSIG*@@
+		@@const inc=signal.h: SIG%*@@
+@@if os=Fbsd@@
+		(* the largest signal number + 1 *)
+		@@const inc=signal.h: _NSIG*=_SIG_MAXSIG + 1@@
+@@else@@
+		@@const inc=signal.h: _NSIG*@@
+@@endif@@
 
 (*
 		PAGE_SIZE* = 4096;
