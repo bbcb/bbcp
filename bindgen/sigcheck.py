@@ -228,7 +228,8 @@ def check (pr: bg.Prober, conf: bg.Conf, target: bg.Target, mod: bg.Module, gen:
 		cname = p.strings[-1] if p.strings else d.name
 		cname = pname.get(cname, cname)
 		if cname not in protos:
-			missing.append(d.name)
+			if cname not in pr.function_macros(env):
+				missing.append(d.name)
 			continue
 		cret, cparams = protos[cname]
 		var = '...' in cparams

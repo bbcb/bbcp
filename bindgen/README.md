@@ -215,7 +215,9 @@ bindgen.
   array or a tagged record as a VAR parameter also passes a length or a type
   tag: bindgen shows a warning for it. Use `--no-signatures` to skip this
   check. The headers are the headers of the directives of the module, and
-  the headers of `@@setup siginc=...@@`.
+  the headers of `@@setup siginc=...@@`. A function that is only a
+  function-like macro in C (OpenBSD: `htons`) has no prototype; bindgen
+  does not check it.
 * The module must import `SYSTEM` if it uses `SYSTEM`.
 * A name must not be declared two times, and a constant must be declared
   before it is used.

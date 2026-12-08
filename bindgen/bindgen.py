@@ -391,6 +391,7 @@ class Prober:
 		self.tmp = tempfile.mkdtemp(prefix='bindgen-')
 		self._pkg: dict[tuple[str, ...], list[str]] = {}
 		self._macros: dict[Env, dict[str, str]] = {}
+		self._fmacros: dict[Env, set[str]] = {}
 
 	def close (self) -> None:
 		shutil.rmtree(self.tmp, ignore_errors=True)
@@ -426,13 +427,22 @@ class Prober:
 				fh.write(self.head(env))
 			o = self.run([self.cc, *self.flags(env), '-dM', '-E', src])
 			d: dict[str, str] = {}
+			f: set[str] = set()
 			for line in o.splitlines():
 				if line.startswith('#define '):
 					x = line[len('#define '):].split(None, 1)
-					if x and '(' not in x[0] and not x[0].startswith('__'):
+					if x and '(' in x[0]:
+						f.add(x[0].split('(', 1)[0])
+					elif x and not x[0].startswith('__'):
 						d[x[0]] = x[1].strip() if len(x) == 2 else ''
 			self._macros[env] = d
+			self._fmacros[env] = f
 		return self._macros[env]
+
+	def function_macros (self, env: Env) -> set[str]:
+		# the names of the function-like macros
+		self.macros(env)
+		return self._fmacros[env]
 
 	def expand_names (self, env: Env, names: list[str]) -> dict[str, str]:
 		# full macro expansion of each name; all macros of env are expanded
