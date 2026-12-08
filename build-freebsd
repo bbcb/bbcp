@@ -1,6 +1,6 @@
 #!/bin/sh
 
-USE_BOOTLINKER=1
+USE_BOOTLINKER=0
 
 SUBSYSTEM=Fbsd
 OS=FreeBSD
@@ -13,8 +13,10 @@ EXE_CLI="blackboxInterp${OS}"
 compile() {
 	echo "compiling"
 	echo
-
-	echo "DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket" | ./run-dev0
+	./run-dev0 <<DATA
+DevLibrarian.EnableDevLib('', 'Mod64')"
+DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket
+DATA
 }
 
 link() {
@@ -22,12 +24,12 @@ link() {
 		echo
 		echo "linking GUI"
 		echo
-		echo "DevLinker1.LinkElfExe ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}" | ./run-dev0
+		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}" | ./run-dev0
 
 		echo
 		echo "linking interpreter"
 		echo
-		echo "DevLinker1.LinkElfExe ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}" | ./run-dev0
+		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}" | ./run-dev0
 	else
 		echo
 		echo "linking GUI (DevBootLinker)"
