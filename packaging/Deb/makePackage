@@ -30,8 +30,6 @@ cd ../..
 ./export-linux "packaging/Deb/build/usr/lib/blackbox2"
 cd packaging/Deb
 
-# rm "build/usr/lib/blackbox2/Lin/Xtras" -r
-
 cp changelog changelogTmp
 sed -i -e 's/#VERSION#/'$debVersion'/g' changelogTmp
 gzip -9c -n changelogTmp > build/usr/share/doc/bbcb2/changelog.gz
