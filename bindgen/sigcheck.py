@@ -203,7 +203,13 @@ def check (pr: bg.Prober, conf: bg.Conf, target: bg.Target, mod: bg.Module, gen:
 	for _, c in syms:
 		if c not in pname and bg._ident_re.match(macros.get(c, '')):
 			pname[c] = macros[c]
-	protos = prototypes(pr, env, {pname.get(c, c) for _, c in syms})
+	# NetBSD: a new version of a function has the name __<name><version>
+	# (__stat50); the prototype has the name <name>
+	for _, c in syms:
+		m = re.match(r'^__([A-Za-z]\w*?)\d+$', c)
+		if c not in pname and m:
+			pname[c] = m.group(1)
+	protos = prototypes(pr, env, {pname.get(c, c) for _, c in syms} | {c for _, c in syms})
 	if not protos:
 		return [f"{mod.name}: no C prototypes found (C compiler: {pr.cc}): signature check skipped"]
 	# sizes and classes of the C parameter types
@@ -226,7 +232,8 @@ def check (pr: bg.Prober, conf: bg.Conf, target: bg.Target, mod: bg.Module, gen:
 			continue
 		p: bg.ProcDecl = d.val
 		cname = p.strings[-1] if p.strings else d.name
-		cname = pname.get(cname, cname)
+		if cname not in protos:
+			cname = pname.get(cname, cname)
 		if cname not in protos:
 			if cname not in pr.function_macros(env):
 				missing.append(d.name)

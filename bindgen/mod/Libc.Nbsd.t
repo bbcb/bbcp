@@ -122,7 +122,9 @@
 
 	(* AT&T UNIX *)
 		PROCEDURE [ccall] gmtime* ["__gmtime50"] (VAR [nil] clock: time_t): tm;
-		PROCEDURE [ccall] localtime* ["__localtime50"] (VAR [nil] clock: time_t): tm;
+		(* "__locatime50" is the name in libc and in <time.h> of NetBSD *)
+		@@setup sigalias=__locatime50:localtime@@
+		PROCEDURE [ccall] localtime* ["__locatime50"] (VAR [nil] clock: time_t): tm;
 		PROCEDURE [ccall] mktime* ["__mktime50"] (VAR tm: tmDesc): time_t;
 
 	(* POSIX.1 *)
