@@ -16,6 +16,10 @@ CONST
 TYPE
 	cairo_t* = POINTER TO LIMITED RECORD [untagged] END;
 	cairo_surface_t* = POINTER TO RECORD [untagged] END;
+	cairo_region_t* = POINTER TO LIMITED RECORD [untagged] END;
+	@@record cairo_rectangle_int_t* c="cairo_rectangle_int_t"@@
+		x*, y*, width*, height*: INTEGER;
+	@@endrecord@@
 
 	cairo_format_t* = INTEGER;
 	cairo_line_cap_t* = INTEGER;
@@ -35,6 +39,10 @@ PROCEDURE [ccall16] cairo_image_surface_create* (
 ): cairo_surface_t;
 
 PROCEDURE [ccall16] cairo_surface_destroy* (s: cairo_surface_t);
+
+PROCEDURE [ccall16] cairo_region_create_rectangle* (IN rectangle: cairo_rectangle_int_t): cairo_region_t;
+
+PROCEDURE [ccall16] cairo_region_destroy* (region: cairo_region_t);
 
 PROCEDURE [ccall16] cairo_translate* (cr: cairo_t; tx, ty: REAL);
 

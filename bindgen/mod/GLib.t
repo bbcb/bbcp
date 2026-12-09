@@ -38,6 +38,7 @@ TYPE
 
 	gpointer* = SYSTEM.ADDRESS;
 	gconstpointer*= SYSTEM.ADDRESS;
+	GBytes* = POINTER TO LIMITED RECORD [untagged] END;
 	gchar* = SHORTCHAR;
 	guchar* = SHORTCHAR;
 	gunichar2 = CHAR;
@@ -722,6 +723,8 @@ TYPE
 	PROCEDURE [ccall16] g_try_realloc (mem: gpointer; n_bytes: gsize): gpointer;
 	PROCEDURE [ccall16] g_realloc (mem: gpointer; n_bytes: gsize): gpointer;
 	PROCEDURE [ccall16] g_free* (mem: gpointer);
+	PROCEDURE [ccall16] g_bytes_new* (data: gconstpointer; size: gsize): GBytes;
+	PROCEDURE [ccall16] g_bytes_unref* (bytes: GBytes);
 
 	PROCEDURE [ccall16] g_memdup (mem: gpointer; byte_size: INTEGER): gpointer;
 

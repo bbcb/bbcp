@@ -22,6 +22,9 @@ MODULE @@sub@@Gtk4Gtk ["@@lib gtk@@"];
 		(* Values for GtkAlign *)
 		@@const t=int: GTK_ALIGN_FILL*, GTK_ALIGN_START*, GTK_ALIGN_END*, GTK_ALIGN_CENTER*@@
 
+		(* Values for GtkContentFit *)
+		@@const t=int: GTK_CONTENT_FIT_FILL*, GTK_CONTENT_FIT_CONTAIN*, GTK_CONTENT_FIT_COVER*, GTK_CONTENT_FIT_SCALE_DOWN*@@
+
 	CONST
 		@@const t=set: GTK_DIALOG_MODAL*, GTK_DIALOG_DESTROY_WITH_PARENT*@@
 		(* GTK_DIALOG_NO_SEPARATOR = {2} ; *)
@@ -179,6 +182,8 @@ PROCEDURE [ccall16] gtk_widget_get_style_context* (widget: GtkWidget): SYSTEM.AD
 
 	PROCEDURE [ccall16] gtk_overlay_add_overlay* (overlay, widget: GtkWidget);
 
+	PROCEDURE [ccall16] gtk_overlay_remove_overlay* (overlay, widget: GtkWidget);
+
 	PROCEDURE [ccall16] gtk_widget_set_size_request* (widget: GtkWidget; width, height: INTEGER);
 
 	PROCEDURE [ccall16] gtk_widget_set_halign* (widget: GtkWidget; align: INTEGER);
@@ -190,6 +195,14 @@ PROCEDURE [ccall16] gtk_widget_get_style_context* (widget: GtkWidget): SYSTEM.AD
 	PROCEDURE [ccall16] gtk_widget_set_margin_top* (widget: GtkWidget; margin: INTEGER);
 
 	PROCEDURE [ccall16] gtk_widget_set_can_target* (widget: GtkWidget; can_target: INTEGER);
+
+	PROCEDURE [ccall16] gtk_picture_new* (): GtkWidget;
+
+	PROCEDURE [ccall16] gtk_picture_set_paintable* (picture: GtkWidget; paintable: SYSTEM.ADDRESS);
+
+	PROCEDURE [ccall16] gtk_picture_set_can_shrink* (picture: GtkWidget; can_shrink: INTEGER);
+
+	PROCEDURE [ccall16] gtk_picture_set_content_fit* (picture: GtkWidget; content_fit: INTEGER);
 
 	PROCEDURE [ccall16] gtk_font_chooser_dialog_new* (title: PString; parent: GtkWindow): GtkDialog;
 

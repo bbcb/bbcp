@@ -11,6 +11,7 @@ MODULE @@sub@@Gtk4Gdk ["@@lib gtk@@"];
 		GdkDisplay* = POINTER TO LIMITED RECORD (GObject.GObject) END;
 		GdkPixbuf* = POINTER TO RECORD (GObject.GObject) END;
 		GdkCursor* = POINTER TO LIMITED RECORD (GObject.GObject) END;
+		GdkTexture* = POINTER TO LIMITED RECORD (GObject.GObject) END;
 		NativeKeyvals* = POINTER TO ARRAY [untagged] OF INTEGER;
 		@@record GdkRectangle* c="GdkRectangle"@@
 			x*, y*, width*, height*: INTEGER;
@@ -31,6 +32,8 @@ MODULE @@sub@@Gtk4Gdk ["@@lib gtk@@"];
 		@@const t=int:
 			GDK_SCROLL_UP*, GDK_SCROLL_DOWN*, GDK_SCROLL_LEFT*, GDK_SCROLL_RIGHT*, GDK_KEY_PRESS*
 		@@
+		(* GdkMemoryFormat *)
+		@@const t=int: GDK_MEMORY_B8G8R8A8_PREMULTIPLIED*@@
 
 	PROCEDURE [ccall16] gdk_display_beep*(display: GdkDisplay);
 
@@ -86,4 +89,6 @@ MODULE @@sub@@Gtk4Gdk ["@@lib gtk@@"];
 
 	PROCEDURE [ccall16] gdk_scroll_event_get_direction* (event: SYSTEM.ADDRESS): INTEGER;
 	PROCEDURE [ccall16] gdk_display_map_keycode* (display: GdkDisplay; keycode: INTEGER; OUT keys: SYSTEM.ADDRESS; OUT values: NativeKeyvals; OUT count: INTEGER): INTEGER;
+
+	PROCEDURE [ccall16] gdk_memory_texture_new* (width, height, format: INTEGER; bytes: GLib.GBytes; stride: GLib.gsize): GdkTexture;
 END @@sub@@Gtk4Gdk.
