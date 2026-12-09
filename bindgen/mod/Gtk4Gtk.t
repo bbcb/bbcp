@@ -19,6 +19,9 @@ MODULE @@sub@@Gtk4Gtk ["@@lib gtk@@"];
 		(* Values for GtkJustification *)
 		@@const t=int: GTK_JUSTIFY_LEFT*, GTK_JUSTIFY_RIGHT*, GTK_JUSTIFY_CENTER*, GTK_JUSTIFY_FILL*@@
 
+		(* Values for GtkAlign *)
+		@@const t=int: GTK_ALIGN_FILL*, GTK_ALIGN_START*, GTK_ALIGN_END*, GTK_ALIGN_CENTER*@@
+
 	CONST
 		@@const t=set: GTK_DIALOG_MODAL*, GTK_DIALOG_DESTROY_WITH_PARENT*@@
 		(* GTK_DIALOG_NO_SEPARATOR = {2} ; *)
@@ -169,6 +172,24 @@ PROCEDURE [ccall16] gtk_widget_get_style_context* (widget: GtkWidget): SYSTEM.AD
 	PROCEDURE [ccall16] gtk_event_controller_focus_new* (): GtkWidget;
 
 	PROCEDURE [ccall16] gtk_drawing_area_set_draw_func* (area: GtkWidget; draw, data, destroy: SYSTEM.ADDRESS);
+
+	PROCEDURE [ccall16] gtk_overlay_new* (): GtkWidget;
+
+	PROCEDURE [ccall16] gtk_overlay_set_child* (overlay, child: GtkWidget);
+
+	PROCEDURE [ccall16] gtk_overlay_add_overlay* (overlay, widget: GtkWidget);
+
+	PROCEDURE [ccall16] gtk_widget_set_size_request* (widget: GtkWidget; width, height: INTEGER);
+
+	PROCEDURE [ccall16] gtk_widget_set_halign* (widget: GtkWidget; align: INTEGER);
+
+	PROCEDURE [ccall16] gtk_widget_set_valign* (widget: GtkWidget; align: INTEGER);
+
+	PROCEDURE [ccall16] gtk_widget_set_margin_start* (widget: GtkWidget; margin: INTEGER);
+
+	PROCEDURE [ccall16] gtk_widget_set_margin_top* (widget: GtkWidget; margin: INTEGER);
+
+	PROCEDURE [ccall16] gtk_widget_set_can_target* (widget: GtkWidget; can_target: INTEGER);
 
 	PROCEDURE [ccall16] gtk_font_chooser_dialog_new* (title: PString; parent: GtkWindow): GtkDialog;
 

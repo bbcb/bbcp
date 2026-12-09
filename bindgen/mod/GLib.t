@@ -1819,7 +1819,7 @@ TYPE
 
 
 	(*  Source manipulation by ID  *)
-	PROCEDURE [ccall16] g_source_remove (tag: guint): gboolean;
+	PROCEDURE [ccall16] g_source_remove* (tag: guint): gboolean;
 	PROCEDURE [ccall16] g_source_remove_by_user_data (user_data: gpointer): gboolean;
 	PROCEDURE [ccall16] g_source_remove_by_funcs_user_data (VAR funcs: GSourceFuncs; user_data: gpointer): gboolean;
 
