@@ -51,6 +51,10 @@
 			__st_birthtim*: timespec_t;
 		@@endrecord@@
 
+		(* off_t has 64 bits: the *64 names (files with a 64-bit length) are the same as the names without 64 *)
+		off64_t* = off_t;
+		stat64_t* = stat_t;
+
 		PtrDirent* = POINTER TO Dirent;
 		@@record Dirent c="struct dirent" inc=dirent.h@@
 			d_fileno*: ino_t; (* file number of entry *)
@@ -76,6 +80,12 @@
 
 	(* XPG4 *)
 		PROCEDURE [ccall] fseeko* (stream: PtrFILE; offset: off_t; whence: int): int;
+
+	(* the *64 names, as on GNU/Linux *)
+		PROCEDURE [ccall] stat64* ["stat"] (path: PtrSTR; VAR sp: stat64_t): int;
+		PROCEDURE [ccall] fopen64* ["fopen"] (path, mode: PtrSTR): PtrFILE;
+		PROCEDURE [ccall] lseek64* ["lseek"] (d: int; offset: off64_t; whence: int): off64_t;
+		PROCEDURE [ccall] fseeko64* ["fseeko"] (stream: PtrFILE; offset: off64_t; whence: int): int;
 
 	@@include Libc.common-procs.t@@
 
