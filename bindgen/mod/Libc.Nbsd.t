@@ -1,3 +1,4 @@
+	@@setup siginc=sys/sysctl.h@@
 	(* NetBSD part of Libc *)
 
 		@@types inc=signal.h,sys/types.h:
@@ -80,6 +81,10 @@
 			st_gen: uint32_t; (* file generation number *)
 		@@endrecord@@
 
+		(* off_t has 64 bits: the *64 names are the same as the names without 64 *)
+		off64_t* = off_t;
+		stat64_t* = stat_t;
+
 		PtrDirent* = POINTER TO Dirent;
 		@@record Dirent c="struct dirent" inc=dirent.h@@
 			d_fileno*: ino_t; (* file number of entry *)
@@ -97,6 +102,12 @@
 
 	(* XSH5 *)
 		PROCEDURE [ccall] fseeko* (stream: PtrFILE; offset: off_t; whence: int): int;
+
+	(* the *64 names, as on GNU/Linux *)
+		PROCEDURE [ccall] stat64* ["__stat50"] (path: PtrSTR; VAR sb: stat64_t): int;
+		PROCEDURE [ccall] fopen64* ["fopen"] (path, mode: PtrSTR): PtrFILE;
+		PROCEDURE [ccall] lseek64* ["lseek"] (fildes: int; offset: off64_t; whence: int): off64_t;
+		PROCEDURE [ccall] fseeko64* ["fseeko"] (stream: PtrFILE; offset: off64_t; whence: int): int;
 
 	(* POSIX.1 *)
 		PROCEDURE [ccall] sigsetjmp* ["__sigsetjmp14"] (VAR env: sigjmp_buf; savemask: int): int;
@@ -131,3 +142,8 @@
 		PROCEDURE [ccall] opendir* ["__opendir30"] (filename: PtrSTR): PtrDIR;
 		PROCEDURE [ccall] readdir* ["__readdir30"] (dirp: PtrDIR): PtrDirent;
 
+	(* POSIX.1 *)
+		PROCEDURE [ccall] realpath* (path, resolved: PtrSTR): PtrSTR;
+
+	(* BSD *)
+		PROCEDURE [ccall] sysctl* (VAR name: ARRAY [untagged] OF INTEGER; namelen: INTEGER; oldp: PtrVoid; VAR oldlen: size_t; newp: PtrVoid; newlen: size_t): INTEGER;

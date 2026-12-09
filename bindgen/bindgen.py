@@ -392,6 +392,7 @@ class Prober:
 		self._pkg: dict[tuple[str, ...], list[str]] = {}
 		self._macros: dict[Env, dict[str, str]] = {}
 		self._fmacros: dict[Env, set[str]] = {}
+		self._glib32_warned = False
 
 	def close (self) -> None:
 		shutil.rmtree(self.tmp, ignore_errors=True)
@@ -408,8 +409,49 @@ class Prober:
 				o = subprocess.check_output(['pkg-config', '--cflags', *pkgs], env=env, text=True)
 			except (OSError, subprocess.CalledProcessError) as e:
 				raise BindgenError(f"pkg-config --cflags {' '.join(pkgs)}: {e}")
-			self._pkg[pkgs] = o.split()
+			self._pkg[pkgs] = self.glibconfig32(o.split())
 		return self._pkg[pkgs]
+
+	# 64-bit glibconfig.h -> 32-bit glibconfig.h
+	GLIB32 = [
+		(r'\btypedef signed long gint64;', 'typedef signed long long gint64;'),
+		(r'\btypedef unsigned long guint64;', 'typedef unsigned long long guint64;'),
+		(r'\(val##L\)', '(val##LL)'), (r'\(val##UL\)', '(val##ULL)'),
+		(r'G_GINT64_MODIFIER "l"', 'G_GINT64_MODIFIER "ll"'),
+		(r'G_GINT64_FORMAT "li"', 'G_GINT64_FORMAT "lli"'),
+		(r'G_GUINT64_FORMAT "lu"', 'G_GUINT64_FORMAT "llu"'),
+		(r'(#define GLIB_SIZEOF_(VOID_P|LONG|SIZE_T|SSIZE_T)\s+)8', r'\g<1>4'),
+	]
+
+	def glibconfig32 (self, flags: list[str]) -> list[str]:
+		"""A 32-bit target on a 64-bit host can have only the 64-bit glibconfig.h
+		(NetBSD/amd64: pkgsrc has no i386 GLib). Then use a copy with the 32-bit
+		types in front of it. The other GLib headers are the same for both."""
+		if self.target.bits != 32:
+			return flags
+		for f in flags:
+			if not f.startswith('-I'):
+				continue
+			path = os.path.join(f[2:], 'glibconfig.h')
+			if not os.path.isfile(path):
+				continue
+			with open(path) as fh:
+				text = fh.read()
+			if not re.search(r'#define GLIB_SIZEOF_VOID_P\s+8', text):
+				return flags
+			for a, b in self.GLIB32:
+				text, n = re.subn(a, b, text)
+				if n == 0:
+					raise BindgenError(f"{path}: cannot make the 32-bit glibconfig.h: no {a}")
+			d = os.path.join(self.tmp, 'glib32')
+			os.makedirs(d, exist_ok=True)
+			with open(os.path.join(d, 'glibconfig.h'), 'w') as fh:
+				fh.write(text)
+			if not self._glib32_warned:
+				warn(f"{self.target.machine}: {path} is for 64 bits; using a 32-bit copy")
+				self._glib32_warned = True
+			return [f"-I{d}"] + flags
+		return flags
 
 	def flags (self, env: Env) -> list[str]:
 		a = list(self.target.cflags) + self.pkg_cflags(env.pkgs)

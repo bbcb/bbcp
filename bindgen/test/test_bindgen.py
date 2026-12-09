@@ -233,6 +233,58 @@ class Order (unittest.TestCase):
 		with self.assertRaises(bg.BindgenError):
 			bg.check_order(bg.parse_module(t, 'x'), t, 'x')
 
+GLIBCONFIG64 = """#define G_HAVE_GINT64 1
+typedef signed long gint64;
+typedef unsigned long guint64;
+#define G_GINT64_CONSTANT(val)	(val##L)
+#define G_GUINT64_CONSTANT(val)	(val##UL)
+#define G_GINT64_MODIFIER "l"
+#define G_GINT64_FORMAT "li"
+#define G_GUINT64_FORMAT "lu"
+#define GLIB_SIZEOF_VOID_P 8
+#define GLIB_SIZEOF_LONG   8
+#define GLIB_SIZEOF_SIZE_T 8
+#define GLIB_SIZEOF_SSIZE_T 8
+typedef signed long gssize;
+"""
+
+class GlibConfig32 (unittest.TestCase):
+	def prober (self, bits):
+		c = conf('Nbsd', (bits,))
+		return bg.Prober('cc', c, c.targets[0], False)
+
+	def test_copy (self):
+		with tempfile.TemporaryDirectory() as d:
+			with open(os.path.join(d, 'glibconfig.h'), 'w') as f:
+				f.write(GLIBCONFIG64)
+			pr = self.prober(32)
+			try:
+				flags = pr.glibconfig32(['-pthread', '-I' + d])
+				self.assertEqual(flags[1:], ['-pthread', '-I' + d])
+				with open(os.path.join(flags[0][2:], 'glibconfig.h')) as f:
+					t = f.read()
+				self.assertIn('typedef signed long long gint64;', t)
+				self.assertIn('typedef unsigned long long guint64;', t)
+				self.assertIn('#define GLIB_SIZEOF_VOID_P 4', t)
+				self.assertIn('#define GLIB_SIZEOF_SSIZE_T 4', t)
+				self.assertIn('(val##ULL)', t)
+				self.assertIn('typedef signed long gssize;', t)
+			finally:
+				pr.close()
+
+	def test_unchanged (self):
+		with tempfile.TemporaryDirectory() as d:
+			with open(os.path.join(d, 'glibconfig.h'), 'w') as f:
+				f.write(GLIBCONFIG64)
+			for bits, text in ((64, GLIBCONFIG64), (32, GLIBCONFIG64.replace(' 8\n', ' 4\n'))):
+				with open(os.path.join(d, 'glibconfig.h'), 'w') as f:
+					f.write(text)
+				pr = self.prober(bits)
+				try:
+					self.assertEqual(pr.glibconfig32(['-I' + d]), ['-I' + d])
+				finally:
+					pr.close()
+
 class Odc (unittest.TestCase):
 	def test_roundtrip (self):
 		text = 'MODULE LinX;\n\n\t(* comment *)\n\nEND LinX.'

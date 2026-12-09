@@ -17,6 +17,7 @@ blackboxInterpOpenBSD
 blackboxNetBSD
 blackboxInterpNetBSD
 BB64LIN/
+BB64NBSD/
 
 append
 packaging/Deb/*.deb

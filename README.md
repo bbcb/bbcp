@@ -7,7 +7,7 @@ List of supported operating systems:
 * GNU/Linux (amd64, i386)
 * OpenBSD (amd64)
 * FreeBSD (amd64)
-* NetBSD (i386)
+* NetBSD (amd64, i386)
 
 Tested on:
 * Windows XP, 7, 10, 11
@@ -22,7 +22,7 @@ Tested on:
   * Alt Education 9.1
 * OpenBSD 8.0 (amd64)
 * FreeBSD 15.1 (amd64)
-* NetBSD 10.1 (i386)
+* NetBSD 11.1 (amd64; i386 in the 32-bit compatibility layer)
 
 ## Packages
 
@@ -38,6 +38,14 @@ In most GNU/Linux OS requared Gtk4 libraries already installed.
 
 	doas pkg_add gtk+4
 
+#### NetBSD (amd64)
+
+	pkgin install gtk4
+
+The build uses the 32-bit BlackBox (`dev0NetBSD`), thus the 32-bit
+compatibility libraries (`/usr/lib/i386`) must be installed. pkgsrc has
+no 32-bit GTK 4 on amd64, thus the 32-bit GUI version does not run there.
+
 
 ### Build from repository
 
@@ -52,6 +60,12 @@ Choose one of flowing scripts to build BlackBox according you OS
 	./build-freebsd
 
 	./build-netbsd
+
+	./build-netbsd64
+
+`build-linux64` and `build-netbsd64` make the amd64 version in the
+directory `BB64LIN` or `BB64NBSD` (they run `build-linux` or
+`build-netbsd` first if necessary).
 
 
 ## Install

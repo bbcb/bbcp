@@ -25,6 +25,12 @@ run it on OpenBSD to make the `Obsd` modules.
   GDK-Pixbuf, GTK 4 and X11 (for the GUI modules)
 * GNU/Linux: the 32-bit C library and headers (`gcc -m32`) for the i386
   target, and the 32-bit `.pc` files of GLib, Pango and cairo
+* NetBSD: run bindgen on NetBSD/amd64. It makes the amd64 and the i386
+  modules. The i386 target needs the 32-bit compatibility libraries
+  (`gcc -m32`, `/usr/lib/i386`). pkgsrc has no 32-bit GLib and GTK 4 on
+  amd64, thus the i386 GUI modules use the amd64 headers. Only
+  `glibconfig.h` is different for 32 bits: bindgen uses a 32-bit copy of
+  it (with a warning). The symbol check of the i386 GUI modules is skipped.
 
 ## Use
 
