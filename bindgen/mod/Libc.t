@@ -199,6 +199,9 @@ MODULE @@sub@@Libc ["@@lib c@@"];
 	(* ANSI C 99 *)
 		PROCEDURE [ccall] exit* (status: int);
 
+	(* POSIX.1: exit without the atexit procedures and the destructors (a child process after fork) *)
+		PROCEDURE [ccall] _exit* (status: int);
+
 	(* ANSI C 89 *)
 		PROCEDURE [ccall] strftime* (buf: PtrSTR; maxsize: size_t; format: PtrSTR; timeptr: tm): size_t;
 
