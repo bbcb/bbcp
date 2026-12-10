@@ -9,7 +9,7 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up build environment
         run: |
@@ -44,8 +44,17 @@ jobs:
         run: ./makePackage i386
         working-directory: packaging/Deb
 
-      - name: Upload .deb package
-        uses: actions/upload-artifact@v4
+      # archive: false uploads the file without zip (only one file for each
+      # step); the name of the artifact is the name of the file
+
+      - name: Upload the amd64 .deb package
+        uses: actions/upload-artifact@v7
         with:
-          name: bbcb-deb
-          path: packaging/Deb/*.deb
+          path: packaging/Deb/*_amd64.deb
+          archive: false
+
+      - name: Upload the i386 .deb package
+        uses: actions/upload-artifact@v7
+        with:
+          path: packaging/Deb/*_i386.deb
+          archive: false
