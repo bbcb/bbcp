@@ -1,0 +1,39 @@
+name: Build for GNU/Linux amd64 (zip)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Set up build environment
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y pax zip
+
+      - name: Build the amd64 version
+        run: ./build-linux64
+
+      # zip keeps the permissions of the files (the zip archive of
+      # upload-artifact does not), thus make the zip archive here and
+      # upload it without an other zip archive (archive: false)
+
+      - name: Export and make the zip archive
+        run: |
+          version=$(cat version.txt)
+          name="blackbox2-${version}-${GITHUB_SHA::8}-linux-amd64"
+          mkdir out
+          ./export-linux64 "out/${name}"
+          (cd out && zip -r -q "${name}.zip" "${name}")
+          echo "ZIP_FILE=out/${name}.zip" >> "${GITHUB_ENV}"
+
+      - name: Upload the zip archive
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.ZIP_FILE }}
+          archive: false
