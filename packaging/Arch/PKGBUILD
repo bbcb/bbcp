@@ -4,17 +4,19 @@ _name=${pkgname%-git}
 pkgver=r1235.824dac84
 pkgrel=1
 pkgdesc="BlackBox Component Builder"
-arch=('i686' 'x86_64')
+arch=('x86_64')
 url="https://blackbox.oberon.org/"
-license=('custom')
-depends=(lib32-glibc lib32-gtk2)
+license=('BSD-2-Clause')
+depends=('glibc' 'glib2' 'gtk4' 'cairo' 'pango' 'gdk-pixbuf2' 'libx11')
 makedepends=('git' 'pax')
 provides=("$_name")
 conflicts=("$_name")
-options=(!emptydirs)
-source=($_name::git+https://github.com/bbcb/bbcp.git#branch=blackbox20)
+# the executables of BlackBox are not made by a C compiler: do not change them
+options=(!emptydirs !strip !debug)
+source=($_name::git+https://github.com/bbcb/bbcp.git#branch=blackbox20-amd64-gtk4)
 md5sums=('SKIP')
-_osname=$(uname -s | tr '[:upper:]' '[:lower:]')
+# the amd64 build scripts (build-linux64, pack-dev0-linux64, export-linux64)
+_target=linux64
 
 pkgver() {
 	cd "$srcdir/$_name"
@@ -31,7 +33,7 @@ DevCompiler.CompileSubs Deb
 DATA
 
 	./run-dev0 <<DATA
-DevLinker1.LinkElf $(uname -s) append := Kernel$+ Utf LinKernel Files LinEnv LinFiles Math Strings Meta Log Services Fonts Dialog Ports Stores Sequencers Converters Models Views StdInterpreter Console LinConsole ConsFonts Controllers Properties Mechanisms Containers Dates Printers Printing Documents Windows ConsWindows LinDates LinIntDialog StdRegistry StdDialog  TextModels TextMappers TextRulers TextSetters TextViews TextControllers ConsLog StdApi StdCmds StdCoder DebAppend
+DevLinker1.LinkElfExe64 Linux append := Kernel$+ Utf LinKernel Files LinEnv LinFiles Math Strings Meta Log Services Fonts Dialog Ports Stores Sequencers Converters Models Views StdInterpreter Console LinConsole ConsFonts Controllers Properties Mechanisms Containers Dates Printers Printing Documents Windows ConsWindows LinDates LinIntDialog StdRegistry StdDialog  TextModels TextMappers TextRulers TextSetters TextViews TextControllers ConsLog StdApi StdCmds StdCoder DebAppend
 DATA
 
 	version=`cat version.txt`
@@ -45,16 +47,16 @@ DATA
 
 build() {
 	cd "$srcdir/$_name"
-	./build-$_osname
-	./pack-dev0-$_osname
-	./build-$_osname
+	./build-$_target
+	./pack-dev0-$_target
+	./build-$_target
 	_append_build_info
 }
 
 package() {
 	cd "$srcdir/$_name"
 	mkdir -p "$pkgdir"/usr/{lib,bin}
-	./export-$_osname "$pkgdir"/usr/lib/$_name
+	./export-$_target "$pkgdir"/usr/lib/$_name
 	cd "$pkgdir"/usr/bin
 	ln -s ../lib/$_name/run-BlackBox $_name
 	ln -s ../lib/$_name/run-BlackBoxInterp $_name-cli
