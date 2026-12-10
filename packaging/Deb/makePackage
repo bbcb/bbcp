@@ -1,13 +1,27 @@
 #!/bin/bash
 
 # build `append` app from Deb/Mod/Append.odc and put in the folder with that script
-# run ./makePackage n
+# run ./makePackage arch n
+# arch - i386 (build the code with build-linux) or amd64 (with build-linux64)
 # n - is build number
+
+case "${1}" in
+	"i386")
+		exportScript="export-linux"
+		;;
+	"amd64")
+		exportScript="export-linux64"
+		;;
+	*)
+		echo "usage: $(basename "${0}") i386|amd64 [buildNumber]"
+		exit 1
+esac
+arch="${1}"
 
 # declare -a arr=("Comm" "Cons" "Dev" "Docu" "Form" "Fig" "Lin" "Obx" "Std" "Sql" "System" "Text" "blackbox" "LICENSE.txt" "run-BlackBox")
 
 version=$(cat ../../version.txt)
-buildNum="${@}"
+buildNum="${2}"
 buildDate=$(date +"%Y-%m-%d")
 echo "${version}"
 echo "${buildNum}"
@@ -27,7 +41,7 @@ mkdir "build/usr/lib"
 #    cp -r '../../'$i 'build/usr/lib/blackbox2'
 #done
 cd ../..
-./export-linux "packaging/Deb/build/usr/lib/blackbox2"
+./${exportScript} "packaging/Deb/build/usr/lib/blackbox2" || exit 1
 cd packaging/Deb
 
 cp changelog changelogTmp
@@ -52,10 +66,14 @@ ln -s ../lib/blackbox2/run-BlackBoxInterp usr/bin/bbcb2-cli
 
 cd ../
 
+# the size of the installed files in KiB
+installedSize=$(du -sk build/usr | cut -f1)
+
 mkdir build/DEBIAN
 cp control build/DEBIAN/control
 sed -i -e "s/#VERSION#/${debVersion}/g" build/DEBIAN/control
-sed -i -e "s/#VERSION#/${debVersion}/g" build/usr/share/applications/bbcb2.desktop
+sed -i -e "s/#INSTALLED_SIZE#/${installedSize}/g" build/DEBIAN/control
+sed -i -e "s/#ARCH#/${arch}/g" build/DEBIAN/control
 
 cd build
 # symlinks should not be included
@@ -64,6 +82,6 @@ find usr -type f ! -lname '*' -exec md5sum {} \; > DEBIAN/md5sums
 cd ../
 fakeroot dpkg-deb --build build
 
-newname="bbcb2-${debVersion}_i386.deb"
+newname="bbcb2-${debVersion}_${arch}.deb"
 mv build.deb "${newname}"
 lintian "${newname}" || true

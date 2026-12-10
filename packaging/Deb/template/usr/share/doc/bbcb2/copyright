@@ -3,9 +3,9 @@ Upstream-Name: bbcb2
 Source: https://github.com/bbcb/bbcp
 
 Files: *
-Copyright: 2017 - 2025 BlackBox Cross-Platform Team
+Copyright: 2017 - 2026 BlackBox Cross-Platform Team
  2013 - 2021 OberonCore
- 2013 - 2017 BlackBox Framework Center
+ 2013 - 2019 BlackBox Framework Center
  1994 - 2013 Oberon microsystems, Inc., Switzerland. All rights reserved.
 License: BSD-2-clause
  Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:

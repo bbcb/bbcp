@@ -3,7 +3,7 @@ bbcb (#VERSION#) unstable; urgency=low
   * add support for SYSTEM.ADDRESS
   * support for ELF64 and PE32+ in DevLinker1
 
- -- Ivan Denisov <d.ivan.krsk@gmail.com>  Thu, 16 Nov 2026 23:00:00 +0700
+ -- Ivan Denisov <d.ivan.krsk@gmail.com>  Mon, 16 Nov 2026 23:00:00 +0700
 
 bbcb (2.0-a1-365) unstable; urgency=low
   * add Fig subsytem,
