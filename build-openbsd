@@ -1,56 +1,62 @@
 #!/bin/sh
 
-USE_BOOTLINKER=0
+# Build BlackBox for OpenBSD in this directory.
+# dev0OpenBSD (see pack-dev0-openbsd) compiles and links the code.
+# The sources in Mod64 replace the sources in Mod.
 
 SUBSYSTEM=Obsd
 OS=OpenBSD
 
+SUBSYSTEMS="${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Xhtml Sql Paket"
+
+LINKER="DevLinker1.LinkElfExe64"
 LINK_LIST_CLI="Kernel$+ Utf ${SUBSYSTEM}Kernel Files ${SUBSYSTEM}Env ${SUBSYSTEM}Files StdLoader ${SUBSYSTEM}IntLoader"
 LINK_LIST_GUI="Kernel$+ Utf ${SUBSYSTEM}Kernel Files ${SUBSYSTEM}Env ${SUBSYSTEM}Files ${SUBSYSTEM}Gui StdLoader ${SUBSYSTEM}Loader"
 EXE_GUI="blackbox${OS}"
 EXE_CLI="blackboxInterp${OS}"
 
+# The programs exit with the status 0 also after an error,
+# thus find the error messages in the output.
+ERRORS='error detected|errors detected|^failed$|command error|TRAP REPORT'
+
+LOG=$(mktemp) || exit 1
+trap 'rm -f "${LOG}"' EXIT
+
+# run the program $1 with the commands from the standard input,
+# stop if an error occurs
+run() {
+	"${1}" | tee "${LOG}"
+	if grep -E -q "${ERRORS}" "${LOG}"; then
+		echo
+		echo "$(basename "${0}"): failed"
+		exit 1
+	fi
+}
+
 compile() {
 	echo "compiling"
 	echo
-	./run-dev0 <<DATA
+	run ./run-dev0 <<DATA
 DevLibrarian.EnableDevLib('', 'Mod64')
-DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEM} System Std Cons Text Form Dev Comm Fig Obx Sql Paket
+DevCompiler.SetArchAMD64
+DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEMS}
 DATA
 }
 
 link() {
-	if [ ${USE_BOOTLINKER} -eq 0 ]; then
-		echo
-		echo "linking GUI"
-		echo
-		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}" | ./run-dev0
-
-		echo
-		echo "linking interpreter"
-		echo
-		echo "DevLinker1.LinkElfExe64 ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}" | ./run-dev0
-	else
-		echo
-		echo "linking GUI (DevBootLinker)"
-		echo
-
-	./run-dev0 <<DATA
-DevBootLinker.SetLoaderName("Dev/Rsrc/exe${OS}.img")
-DevBootLinker.Link ${EXE_GUI} := ${LINK_LIST_GUI}
+	echo
+	echo "linking GUI"
+	echo
+	run ./run-dev0 <<DATA
+${LINKER} ${OS} ${EXE_GUI} := ${LINK_LIST_GUI}
 DATA
-		chmod +x "${EXE_GUI}"
 
-		echo
-		echo "linking interpreter (DevBootLinker)"
-		echo
-
-	./run-dev0 <<DATA
-DevBootLinker.SetLoaderName("Dev/Rsrc/exe${OS}.img")
-DevBootLinker.Link ${EXE_CLI} := ${LINK_LIST_CLI}
+	echo
+	echo "linking interpreter"
+	echo
+	run ./run-dev0 <<DATA
+${LINKER} ${OS} ${EXE_CLI} := ${LINK_LIST_CLI}
 DATA
-		chmod +x "${EXE_CLI}"
-	fi
 }
 
 compile

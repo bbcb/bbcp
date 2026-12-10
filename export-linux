@@ -1,13 +1,36 @@
 #!/bin/sh
 
+# Export the i386 version of BlackBox for GNU/Linux (build-linux).
+
+SUBSYSTEMS="Comm Cons Dev Form Fig Obx Lin Sql Std System Text Xhtml Paket"
+EXECUTABLES="blackboxLinux blackboxInterpLinux"
+
+# the byte of the ELF header that gives the class of the file
+ELF_CLASS_OFFSET=4
+ELF_CLASS_32=1
+
+# make sure that the executables are 32-bit (i386)
+checkExecutables() {
+	for exe in ${EXECUTABLES}; do
+		class=$(od -A n -t u1 -j ${ELF_CLASS_OFFSET} -N 1 "${exe}" 2> /dev/null | tr -d ' \t\n')
+		if ! [ "${class}" -eq "${ELF_CLASS_32}" ] 2> /dev/null; then
+			echo "${exe}: not a 32-bit executable (run build-linux)"
+			exit 3
+		fi
+	done
+}
+
 if [ $# -eq 1 ]; then
 	outDir="${1}"
 	if [ ! -e "${outDir}" ]; then
-		mkdir "${outDir}"
+		checkExecutables
+		mkdir "${outDir}" || exit 2
+		# Mod64 and the files of DevBootLinker (not used) in Dev/Rsrc are not exported
 		pax -r -w -L \
 			-s ',.*/Mod64$,,' -s ',.*/Mod64/.*,,' \
-			-s ',.*__.bsd.*,,' -s ',.*__Win.*,,' \
-			Comm Cons Dev Docu Form Fig Obx Lin Sql Std System Text Xhtml Paket blackboxLinux blackboxInterpLinux run-BlackBox run-BlackBoxInterp LICENSE.txt \
+			-s ',^Dev/Rsrc/exe[^/]*\.img$,,' -s ',^Dev/Rsrc/bbrun[^/]*$,,' -s ',^Dev/Rsrc/Makefile[^/]*$,,' \
+			-s ',.*__Fbsd.*,,' -s ',.*__Obsd.*,,' -s ',.*__Nbsd.*,,' -s ',.*__Win.*,,' \
+			${SUBSYSTEMS} Docu ${EXECUTABLES} run-BlackBox run-BlackBoxInterp LICENSE.txt \
 			"${outDir}"
 	else
 		echo "${outDir}: already exists"

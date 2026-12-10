@@ -1,8 +1,30 @@
 #!/bin/sh
-find . -type f -name "*.ocf" -exec rm -f {} \;
-find . -type f -name "*.osf" -exec rm -f {} \;
-find . -type f -name "*~" -exec rm -f {} \;
-find . -type f -name "odc?????" -exec rm -f {} \;
-find . -depth -type d -empty -exec rmdir {} \;
-rm blackbox* BlackBox.exe BlackBoxMDI.exe BlackBoxInterp.exe 2> /dev/null
+
+# Remove the files that the build scripts, BlackBox and the packaging scripts
+# make. The dev0 executables are in the repository, thus they stay.
+# The directory .git does not change.
+
+# the intermediate files of the packaging (the packages stay);
+# after an error, makepkg can leave pkg without the read permission
+rm -rf packaging/Deb/build packaging/Deb/append
+if [ -d packaging/Arch/pkg ]; then
+	chmod -R u+rwx packaging/Arch/pkg
+fi
+rm -rf packaging/Arch/src packaging/Arch/pkg packaging/Arch/bbcb2
+if [ -L Deb ]; then
+	rm -f Deb
+fi
+
+# the code files, the symbol files, the backup files and the temporary files
+# of BlackBox
+find . -path ./.git -prune -o -type f \
+	\( -name "*.ocf" -o -name "*.osf" -o -name "*~" -o -name "odc?????" \) \
+	-exec rm -f {} +
+
+# the executables
+rm -f blackbox* BlackBox.exe BlackBoxMDI.exe BlackBoxInterp.exe
+
+# the empty directories (for example, Code and Sym)
+find . -depth -type d -empty ! -path ./.git ! -path './.git/*' -exec rmdir {} \;
+
 exit 0

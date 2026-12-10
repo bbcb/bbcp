@@ -42,9 +42,10 @@ In most GNU/Linux OS requared Gtk4 libraries already installed.
 
 	pkgin install gtk4
 
-The build uses the 32-bit BlackBox (`dev0NetBSD`), thus the 32-bit
-compatibility libraries (`/usr/lib/i386`) must be installed. pkgsrc has
-no 32-bit GTK 4 on amd64, thus the 32-bit GUI version does not run there.
+On amd64, the build uses the 64-bit `dev0NetBSD64`. To run the 32-bit
+version, the 32-bit compatibility libraries (`/usr/lib/i386`) must be
+installed. pkgsrc has no 32-bit GTK 4 on amd64, thus the 32-bit GUI
+version does not run there.
 
 
 ### Build from repository
@@ -55,6 +56,8 @@ Choose one of flowing scripts to build BlackBox according you OS
 
 	./build-linux
 
+	./build-linux64
+
 	./build-openbsd
 
 	./build-freebsd
@@ -63,9 +66,18 @@ Choose one of flowing scripts to build BlackBox according you OS
 
 	./build-netbsd64
 
-`build-linux64` and `build-netbsd64` make the amd64 version in the
-directory `BB64LIN` or `BB64NBSD` (they run `build-linux` or
-`build-netbsd` first if necessary).
+`build-linux` and `build-netbsd` make the i386 version, `build-linux64`
+and `build-netbsd64` make the amd64 version. All of them build in this
+directory: the code files and the executables of the two versions have
+the same names, thus a build replaces the other version.
+`run-dev0` runs the dev0 of the computer: `dev0Linux` or `dev0NetBSD` on
+i386, `dev0Linux64` or `dev0NetBSD64` on amd64. Each dev0 can build the
+i386 and the amd64 version, thus on amd64 the build does not need the
+32-bit libraries. `pack-dev0-linux` or `pack-dev0-netbsd` makes the i386
+dev0 again from the i386 build, `pack-dev0-linux64` or
+`pack-dev0-netbsd64` makes the amd64 dev0 from the amd64 build.
+The build and `pack-dev0-*` scripts stop at the first error of the
+compiler, the linker or the interpreter.
 
 
 ## Install
@@ -90,6 +102,10 @@ directory `BB64LIN` or `BB64NBSD` (they run `build-linux` or
 
 	./export-linux <outputDirectory>
 
+amd64 version:
+
+	./export-linux64 <outputDirectory>
+
 #### OpenBSD
 
 	./export-openbsd <outputDirectory>
@@ -101,6 +117,10 @@ directory `BB64LIN` or `BB64NBSD` (they run `build-linux` or
 #### NetBSD
 
 	./export-netbsd <outputDirectory>
+
+amd64 version:
+
+	./export-netbsd64 <outputDirectory>
 
 #### Windows
 

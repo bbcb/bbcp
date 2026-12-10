@@ -9,10 +9,31 @@ useDir=$(readlink -f .)
 
 exeBase="dev0"
 
+# the suffix of the amd64 dev0 on GNU/Linux and NetBSD
+amd64Suffix="64"
+
+# GNU/Linux and NetBSD have an i386 and an amd64 dev0; on amd64 the name
+# has the suffix 64. Each dev0 can build the i386 and the amd64 version.
+# select the suffix for the machine $1 (the output of uname -m)
+archSuffix() {
+	case "${1}" in
+		"x86_64" | "amd64")
+			echo "${amd64Suffix}"
+			;;
+		"i386" | "i486" | "i586" | "i686")
+			echo ""
+			;;
+		*)
+			echo "unsupported machine: ${1}" >&2
+			exit 1
+	esac
+}
+
 os=$(uname -s)
 case "${os%%-*}" in
 	"Linux")
-		exe="${exeBase}Linux"
+		suffix=$(archSuffix "$(uname -m)") || exit 1
+		exe="${exeBase}Linux${suffix}"
 		;;
 	"OpenBSD")
 		exe="${exeBase}OpenBSD"
@@ -21,7 +42,8 @@ case "${os%%-*}" in
 		exe="${exeBase}FreeBSD"
 		;;
 	"NetBSD")
-		exe="${exeBase}NetBSD"
+		suffix=$(archSuffix "$(uname -m)") || exit 1
+		exe="${exeBase}NetBSD${suffix}"
 		;;
 	"MSYS_NT" | "MINGW64_NT" | "MINGW32_NT")
 		exe="${exeBase}"
@@ -33,6 +55,6 @@ esac
 
 # export LD_DEBUG=all
 exec env \
-	BB_STANDART_DIR="${standardDir}" BB_USE_DIR="${useDir}" \
+	BB_STANDARD_DIR="${standardDir}" BB_USE_DIR="${useDir}" \
 	BB_PACKED_NAME="${exe}" BB_PACKED_FIRST=  \
 	"${standardDir}"/${exe} "${@}"
