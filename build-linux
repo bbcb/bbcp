@@ -39,6 +39,7 @@ compile() {
 	echo "compiling"
 	echo
 	run ./run-dev0 <<DATA
+DevCompiler.InitLogMarks
 DevCompiler.SetArchI486
 DevCompiler.CompileSubs @${SUBSYSTEM} ${SUBSYSTEMS}
 DATA
