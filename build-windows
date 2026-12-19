@@ -5,6 +5,7 @@ echo
 
 ./run-dev0 <<DATA
 DevCompiler.InitLogMarks
+DevCompiler.SetArchI486
 DevCompiler.CompileSubs @Win Com Comm Ctl Dev Form Ole Sql Std System Text Win Cons Mdi Fig Obx Paket
 DATA
 
