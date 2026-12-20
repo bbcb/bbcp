@@ -56,5 +56,5 @@ esac
 # export LD_DEBUG=all
 exec env \
 	BB_STANDARD_DIR="${standardDir}" BB_USE_DIR="${useDir}" \
-	BB_PACKED_NAME="${exe}" BB_PACKED_FIRST=  \
+	BB_PACKED_NAME="${exe}" BB_PACKED_FIRST=1  \
 	"${standardDir}"/${exe} "${@}"

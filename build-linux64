@@ -37,7 +37,7 @@ run() {
 }
 
 compile() {
-	echo "compiling"
+	echo "compiling for AMD64"
 	echo
 	run ./run-dev0 <<DATA
 DevLibrarian.EnableDevLib('', 'Mod64')
