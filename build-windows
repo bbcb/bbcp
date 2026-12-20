@@ -1,9 +1,23 @@
 #!/bin/sh
 
+# The host dev0 may run on AMD64. This script always builds Windows x32.
+LOG=$(mktemp) || exit 1
+trap 'rm -f "${LOG}"' EXIT
+
+run() {
+	status=0
+	./run-dev0 > "${LOG}" 2>&1 || status=$?
+	cat "${LOG}"
+	if [ "${status}" -ne 0 ] || grep -Eiq 'errors? detected|^failed[[:space:]]*$|command error|TRAP REPORT|: error:|[[:space:]]not found|incompatible assignment' "${LOG}"; then
+		echo "$(basename "${0}"): failed" >&2
+		exit 1
+	fi
+}
+
 echo "compiling"
 echo
 
-./run-dev0 <<DATA
+run <<DATA
 DevCompiler.InitLogMarks
 DevCompiler.SetArchI486
 DevCompiler.CompileSubs @Win Com Comm Ctl Dev Form Ole Sql Std System Text Win Cons Mdi Fig Obx Paket
@@ -13,7 +27,7 @@ echo
 echo "linking GUI"
 echo
 
-./run-dev0 <<DATA
+run <<DATA
 DevLinker.Link BlackBox.exe := Kernel$+ Utf WinKernel Files WinEnv WinFiles WinGui StdLoader WinLoader 1 BlackBox.res 1 Applogo.ico 2 Applogo.ico 3 SFLogo.ico 4 CFLogo.ico 5 DtyLogo.ico 6 folderimg.ico 7 openimg.ico 8 leafimg.ico 1 Move.cur 2 Copy.cur 3 Link.cur 4 Pick.cur 5 Stop.cur 6 Hand.cur 7 Table.cur
 DATA
 
@@ -21,7 +35,7 @@ echo
 echo "linking GUI MDI"
 echo
 
-./run-dev0 <<DATA
+run <<DATA
 DevLinker.Link BlackBoxMDI.exe := Kernel$+ Utf WinKernel Files WinEnv WinFiles WinGui StdLoader MdiLoader 1 BlackBox.res 1 Applogo.ico 2 Doclogo.ico 3 SFLogo.ico 4 CFLogo.ico 5 DtyLogo.ico 6 folderimg.ico 7 openimg.ico 8 leafimg.ico 1 Move.cur 2 Copy.cur 3 Link.cur 4 Pick.cur 5 Stop.cur 6 Hand.cur 7 Table.cur
 DATA
 
@@ -29,6 +43,6 @@ echo
 echo "linking interpreter"
 echo
 
-./run-dev0 <<DATA
+run <<DATA
 DevLinker.Link dos BlackBoxInterp.exe := Kernel$+ Utf WinKernel Files WinEnv WinFiles StdLoader WinIntLoader
 DATA

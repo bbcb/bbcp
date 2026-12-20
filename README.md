@@ -12,7 +12,7 @@ List of supported operating systems:
 Tested on:
 * Windows XP, 7, 10, 11
 * GNU/Linux:
-  * Linux Mint 21.2 (Cinnamon)
+  * Linux Mint 21.2, 27 (Cinnamon 64-bit)
   * Ubuntu 16.04/18.04/20.04 LTS
   * Debian 9.3, 9.4, 10.4 (Xfce/Mate/GNOME/Cinnamon)
   * Fedora 31
@@ -20,6 +20,7 @@ Tested on:
   * Arch Linux 4.9.6
   * Manjaro Linux 18.0.4, 21.2.0
   * Alt Education 9.1
+  * WSL (Debian)
 * OpenBSD 8.0 (amd64)
 * FreeBSD 15.1 (amd64)
 * NetBSD 11.1 (amd64; i386 in the 32-bit compatibility layer)
@@ -46,6 +47,10 @@ On amd64, the build uses the 64-bit `dev0NetBSD64`. To run the 32-bit
 version, the 32-bit compatibility libraries (`/usr/lib/i386`) must be
 installed. pkgsrc has no 32-bit GTK 4 on amd64, thus the 32-bit GUI
 version does not run there.
+
+#### Debian
+
+	sudo apt install libgtk-4-1
 
 
 ### Build from repository
