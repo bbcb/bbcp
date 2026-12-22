@@ -12,14 +12,14 @@ List of supported operating systems:
 Tested on:
 * Windows XP, 7, 10, 11
 * GNU/Linux:
-  * Linux Mint 21.2, 27 (Cinnamon 64-bit)
+  * Linux Mint 21.2, 22.2, 27 (Cinnamon 64-bit)
   * Ubuntu 16.04/18.04/20.04 LTS
   * Debian 9.3, 9.4, 10.4 (Xfce/Mate/GNOME/Cinnamon)
+  * Alt Linux p11
   * Fedora 31
   * CentOS 8
   * Arch Linux 4.9.6
   * Manjaro Linux 18.0.4, 21.2.0
-  * Alt Education 9.1
   * WSL (Debian)
 * OpenBSD 8.0 (amd64)
 * FreeBSD 15.1 (amd64)
