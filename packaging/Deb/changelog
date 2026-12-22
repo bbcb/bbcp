@@ -1,4 +1,13 @@
 bbcb (#VERSION#) unstable; urgency=low
+  * fix unattached windows
+  * DevLinker1 -> DevLinker
+  * support for AMD64 DLL
+  * better OLE/COM support for Windows OS
+  * Gtk4 checked for Linux/OpenBSD/FreeBSD/NetBSD/WSL(Debian)
+
+ -- Ivan Denisov <d.ivan.krsk@gmail.com>  Wed, 23 Dec 2026 03:00:00 +0700
+
+bbcb (2.0-a1-366) unstable; urgency=low
   * add AMD64 target to compiler (Anton Shelin)
   * add support for SYSTEM.ADDRESS
   * support for ELF64 and PE32+ in DevLinker1
